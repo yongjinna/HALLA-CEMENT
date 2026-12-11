@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전국 착공현황</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  /* ── 토큰 ── */
+  :root {
+    --ink:        #0F1B2D;
+    --ink-muted:  #4A5568;
+    --ink-faint:  #8898AA;
+    --surface:    #F7F9FC;
+    --card:       #FFFFFF;
+    --border:     #DDE3EC;
+    --border-strong: #B8C4D6;
+    --navy:       #24282C;
+    --navy-light: #3A4046;
+    --teal:       #00875A;
+    --teal-light: #E6F3EC;
+    --amber:      #B45309;
+    --amber-bg:   #FEF3C7;
+    --red:        #B91C1C;
+    --red-bg:     #FEE2E2;
+    --green:      #166534;
+    --green-bg:   #D1FAE5;
+    --blue:       #1D4ED8;
+    --blue-bg:    #DBEAFE;
+    --purple:     #6D28D9;
+    --purple-bg:  #EDE9FE;
+    --orange-bg:  #FFEDD5;
+    --pink-bg:    #FFF0F5;
+    --pink:       #E91E8C;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Pretendard Variable','Pretendard','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── 헤더 ── */
+  .site-header {
+    background: var(--navy);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid var(--teal);
+  }
+  .site-title {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .site-sub {
+    color: #B9C0C7;
+    font-size: 12px;
+    margin-top: 1px;
+  }
+  .header-meta {
+    font-size: 11px;
+    color: #B9C0C7;
+    text-align: right;
+  }
+
+  /* ── 메인 ── */
+  .main { padding: 20px 24px 48px; max-width: 1800px; margin: 0 auto; }
+
+  /* ── KPI 바 ── */
+  .kpi-bar {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .kpi-bar.kpi-apt { grid-template-columns: repeat(6, 1fr); }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi.r0::after { background: #1E2761; }
+  .kpi.r1::after { background: #0B7285; }
+  .kpi.r2::after { background: #2D6A4F; }
+  .kpi.r3::after { background: #7D6608; }
+  .kpi.r4::after { background: #6E2F1A; }
+  .kpi.r5::after { background: #6D28D9; }
+  .kpi.r6::after { background: #B45309; }
+  .kpi.r7::after { background: #0369A1; }
+  .kpi.r8::after { background: #9D174D; }
+  .kpi.r9::after { background: #3F6212; }
+  .kpi.r10::after { background: #7C2D12; }
+  .kpi.r11::after { background: #1E40AF; }
+  .kpi.r12::after { background: #065F46; }
+  .kpi.r13::after { background: #86198F; }
+  .kpi.r14::after { background: #854D0E; }
+  .kpi.r15::after { background: #334155; }
+  .kpi.total::after  { background: var(--pink); }
+  .kpi-label { font-size: 11px; color: var(--ink-muted); margin-bottom: 4px; }
+  .kpi-val   { font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1; }
+  .kpi-sub   { font-size: 11px; color: var(--ink-faint); margin-top: 3px; }
+
+  /* ── 필터 패널 ── */
+  .filter-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 4px; }
+  .filter-label { font-size: 11px; font-weight: 600; color: var(--ink-muted); }
+  .filter-group select,
+  .filter-group input {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--ink);
+    outline: none;
+    cursor: pointer;
+    min-width: 130px;
+  }
+  .filter-group select:focus,
+  .filter-group input:focus {
+    border-color: var(--navy-light);
+    background: #fff;
+  }
+  .filter-group input { min-width: 200px; }
+  /* 시·군·구 복수 선택(체크박스 드롭다운) */
+  .dd { position: relative; }
+  .ddBtn {
+    height: 34px; min-width: 150px; max-width: 240px; text-align: left; padding: 0 28px 0 10px;
+    border: 1px solid var(--border-strong); border-radius: 6px; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink);
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238898AA'/%3E%3C/svg%3E") no-repeat right 9px center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ddBtn:disabled { color: var(--ink-faint); cursor: not-allowed; }
+  .ddBtn[aria-expanded="true"], .ddBtn.has { border-color: var(--navy); }
+  .ddBtn.has { font-weight: 600; }
+  .ddBtn:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+  .ddPanel {
+    display: none; position: absolute; top: calc(100% + 4px); left: 0; z-index: 40; min-width: 210px; max-height: 340px; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: 0 10px 28px rgba(15,27,45,.14); padding: 8px;
+  }
+  .ddPanel.open { display: block; }
+  .ddGroup { font-size: 11px; font-weight: 700; color: var(--ink-faint); margin: 8px 4px 3px; }
+  .ddGroup:first-child { margin-top: 2px; }
+  .ddItem { display: flex; align-items: center; gap: 7px; padding: 5px 6px; border-radius: 5px; font-size: 13px; cursor: pointer; color: var(--ink); }
+  .ddItem:hover { background: var(--surface); }
+  .ddItem input { margin: 0; accent-color: var(--teal); cursor: pointer; min-width: 0; height: auto; }
+  .ddActions { display: flex; gap: 6px; border-top: 1px solid var(--border); margin-top: 6px; padding-top: 7px; }
+  .ddActions button { flex: 1; font: inherit; font-size: 12px; padding: 5px; border: 1px solid var(--border-strong); border-radius: 5px; background: var(--card); color: var(--ink-muted); cursor: pointer; }
+  .ddActions button:hover { background: var(--surface); color: var(--ink); }
+  .btn-group { display: flex; gap: 8px; align-items: flex-end; }
+  .btn {
+    height: 34px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  .btn:hover { opacity: .85; }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-reset   { background: var(--border); color: var(--ink-muted); }
+  .btn-export  { background: var(--teal); color: #fff; }
+
+  /* ── 결과 요약 ── */
+  .result-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 0 2px;
+  }
+  .result-count {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  .result-count strong { color: var(--ink); font-weight: 700; }
+
+  /* ── 테이블 ── */
+  .table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .table-scroll { overflow: auto; max-height: max(360px, calc(100vh - 130px)); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  thead th {
+    background: var(--navy);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 10px 10px;
+    text-align: center;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+    cursor: pointer;
+    user-select: none;
+  }
+  thead th:hover { background: var(--navy-light); }
+  thead th.sorted-asc::after  { content: ' ▲'; font-size: 9px; }
+  thead th.sorted-desc::after { content: ' ▼'; font-size: 9px; }
+
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #F0F4FF; }
+  tbody td { padding: 9px 10px; vertical-align: middle; }
+
+  .td-no    { text-align: center; color: var(--ink-faint); width: 36px; }
+  .td-name  { font-weight: 600; min-width: 180px; line-height: 1.4; }
+  .td-sub   { font-size: 11px; color: var(--ink-muted); font-weight: 400; }
+  .td-center { text-align: center; }
+  /* 착공 월 근거 표시(START_SRC): HUB=건축HUB, 세움터=세움터 착공 면적 추정, 수동=직접 입력 */
+  .src-tag { display:inline-block; margin-left:4px; padding:0 5px; border-radius:8px; font-size:10px; line-height:16px; vertical-align:1px; cursor:help; white-space:nowrap; }
+  .src-tag.hub { background:#E6F4EA; color:#166534; }
+  .src-tag.seum { background:#FFF4E5; color:#9A5B00; }
+  .src-tag.man { background:#EEF1F5; color:#6B7785; }
+  .src-tag.plan { background:#E8F0FB; color:#1D4ED8; }
+  .src-tag.passed { background:#FDF2E3; color:#9A5B00; border:1px dashed #E3B46B; }
+  .src-tag.unk { background:#F3F4F6; color:#9CA3AF; }
+  /* 데이터 품질(data/quality.js — quality/build.py 자동 생성) */
+  .vq { display:inline-block; margin-left:6px; padding:0 6px; border-radius:8px; font-size:10px; line-height:16px; vertical-align:1px; cursor:help; white-space:nowrap; font-weight:600; }
+  .vq.ok { background:#E6F4EA; color:#166534; }
+  .vq.need { background:#FFF4E5; color:#9A5B00; }
+  .vq.fail { background:#FDE8E8; color:#B91C1C; }
+  .st-flag { display:block; margin-top:3px; font-size:10px; color:#B45309; white-space:nowrap; }
+  .q-list { margin:6px 0 0; padding-left:16px; font-size:12px; line-height:1.6; }
+  .q-list li.ack { color:var(--ink-faint); text-decoration:line-through; }
+  .td-num   { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ── 지역 배지 ── */
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-r0 { background: #E8EBF8; color: #1E2761; }
+  .badge-r1 { background: #D4EFDF; color: #0B7285; }
+  .badge-r2 { background: #D5F5E3; color: #2D6A4F; }
+  .badge-r3 { background: #FEF9E7; color: #7D6608; }
+  .badge-r4 { background: #FDEDEC; color: #6E2F1A; }
+  .badge-r5 { background: #EDE9FE; color: #6D28D9; }
+  .badge-r6 { background: #FEF3C7; color: #B45309; }
+  .badge-r7 { background: #E0F2FE; color: #0369A1; }
+  .badge-r8 { background: #FCE7F3; color: #9D174D; }
+  .badge-r9 { background: #ECFCCB; color: #3F6212; }
+  .badge-r10 { background: #FFEDD5; color: #7C2D12; }
+  .badge-r11 { background: #DBEAFE; color: #1E40AF; }
+  .badge-r12 { background: #D1FAE5; color: #065F46; }
+  .badge-r13 { background: #FAE8FF; color: #86198F; }
+  .badge-r14 { background: #FEF9C3; color: #854D0E; }
+  .badge-r15 { background: #F1F5F9; color: #334155; }
+
+  /* ── 착공상태 배지 ── */
+  .status {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .s-active   { background: var(--green-bg);  color: var(--green); }
+  .s-imminent { background: var(--amber-bg);  color: var(--amber); }
+  .s-planned  { background: var(--blue-bg);   color: var(--blue); }
+  .s-permit   { background: var(--orange-bg); color: #92400E; }
+  .s-nocon    { background: var(--red-bg);    color: var(--red); }
+  .s-mid      { background: var(--purple-bg); color: var(--purple); }
+  .s-new      { outline: 2px solid var(--pink); }
+
+  /* ── 분양여부 배지 ── */
+  .sale-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .sale-done    { background: var(--green-bg);  color: var(--green); }
+  .sale-plan    { background: var(--blue-bg);   color: var(--blue); }
+  .sale-sub     { background: var(--amber-bg);  color: var(--amber); }
+  .sale-pre     { background: var(--purple-bg); color: var(--purple); }
+  .sale-unknown { background: var(--surface); color: var(--ink-faint); border: 1px solid var(--border); }
+
+  /* ── 아파트 표 열 너비: 짧은 값은 한 줄, 분양여부는 좁게(세부 일정은 배지 아래 2줄까지), 비고는 넓게 ── */
+  #main-table td { white-space: nowrap; padding: 9px 7px; }
+  #main-table thead th { padding: 10px 7px; }
+  #main-table .clip { display: inline-block; max-width: 270px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+  #main-table .clip-builder { max-width: 150px; }
+  #main-table td.td-name { min-width: 0; }
+  #main-table td.td-note { white-space: normal; min-width: 320px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; }
+  #main-table td.td-sale { white-space: normal; width: 112px; min-width: 112px; }
+  .sale-detail {
+    margin-top: 3px; font-size: 10.5px; line-height: 1.35; color: var(--ink-faint);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  /* 좌우로 넘길 때 No·단지명은 왼쪽에 고정 */
+  #main-table th:nth-child(1), #main-table td:nth-child(1) { position: sticky; left: 0; width: 44px; min-width: 44px; }
+  #main-table th:nth-child(2), #main-table td:nth-child(2) { position: sticky; left: 44px; box-shadow: 1px 0 0 var(--border); }
+  #main-table thead th:nth-child(-n+2) { z-index: 3; }
+  #main-table tbody td:nth-child(-n+2) { z-index: 1; background: var(--card); }
+  #main-table tbody tr:hover td:nth-child(-n+2) { background: #F0F4FF; }
+  #main-table tbody tr.row-new td:nth-child(-n+2) { background: var(--pink-bg); }
+  #main-table tbody tr.row-new:hover td:nth-child(-n+2) { background: #FFE4F1; }
+
+  /* ── SOC 표: 규모는 좁게, 시공사는 3줄까지, 비고는 문장별 줄바꿈 ── */
+  #main-table-soc td { padding: 9px 8px; }
+  #main-table-soc td.td-scale { width: 104px; min-width: 104px; }
+  #main-table-soc td:nth-child(5) { min-width: 104px; }   /* 시·군·구 */
+  #main-table-soc td:nth-child(6) { min-width: 100px; }   /* 발주처 */
+  #main-table-soc td:nth-child(8), #main-table-soc td:nth-child(9) { min-width: 84px; }   /* 착공·준공 */
+  #main-table-soc .scale-desc, #main-table-soc .clamp3 {
+    display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  #main-table-soc .scale-desc { -webkit-line-clamp: 2; font-size: 11px; line-height: 1.35; color: var(--ink-muted); text-align: left; white-space: normal; }
+  #main-table-soc td.td-builder { min-width: 150px; max-width: 220px; font-size: 12px; line-height: 1.4; }
+  #main-table-soc .clamp3 { -webkit-line-clamp: 3; }
+  #main-table-soc td.td-note { min-width: 360px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; }
+  #main-table-soc .note-list { margin: 0; padding-left: 13px; }
+  #main-table-soc .note-list li { margin: 0 0 2px; }
+  #main-table-soc .note-list li::marker { color: var(--ink-faint); }
+
+  /* ── 신규 행 ── */
+  tr.row-new { background: var(--pink-bg) !important; }
+  tr.row-new:hover { background: #FFE4F1 !important; }
+
+  /* ── 빈 상태 ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-faint);
+  }
+  .empty-state .icon { font-size: 36px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── 상세 패널 (슬라이드오버) ── */
+  .detail-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.35);
+    z-index: 200;
+    display: none;
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+  .detail-overlay.open { display: flex; }
+  .detail-panel {
+    background: var(--card);
+    width: 420px;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: -4px 0 24px rgba(0,0,0,.18);
+  }
+  .detail-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .detail-title { font-size: 17px; font-weight: 700; line-height: 1.35; }
+  .btn-close {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: var(--ink-muted);
+    padding: 0 4px;
+    line-height: 1;
+  }
+  .detail-row {
+    display: flex;
+    align-items: flex-start;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-key {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    width: 100px;
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+  .detail-val { font-size: 13px; color: var(--ink); flex: 1; }
+  .detail-note {
+    margin-top: 16px;
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+  .eais-btn {
+    display: block;
+    margin-top: 16px;
+    background: var(--teal);
+    color: #fff;
+    text-decoration: none;
+    text-align: center;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* ── 탭 전환 ── */
+  .tab-switch { display: flex; gap: 8px; margin-bottom: 18px; }
+  .tab-btn {
+    height: 38px; padding: 0 18px; border: 1px solid var(--border-strong);
+    border-radius: 20px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    background: var(--card); color: var(--ink-muted); transition: all .15s;
+  }
+  .tab-btn:hover { border-color: var(--navy-light); color: var(--navy); }
+  .tab-btn.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+  /* ── 안내 배너 ── */
+  .info-banner {
+    background: var(--teal-light); border: 1px solid #BEE3EA; border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 18px; font-size: 12.5px; color: #0B4A57; line-height: 1.6;
+  }
+
+  /* ── SOC KPI 컬러 ── */
+  .kpi.road::after   { background: #B45309; }
+  .kpi.bridge::after { background: #00875A; }
+  .kpi.rail::after   { background: #6D28D9; }
+  .kpi.gov::after    { background: #24282C; }
+  .kpi.pub::after    { background: #2D6A4F; }
+
+  /* ── SOC 카테고리 배지 ── */
+  .cat-badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .cat-road   { background: var(--amber-bg);   color: var(--amber); }
+  .cat-bridge { background: var(--teal-light); color: var(--teal); }
+  .cat-rail   { background: var(--purple-bg);  color: var(--purple); }
+  .cat-gov    { background: #E8EBF8; color: var(--navy); }
+  .cat-pub    { background: var(--green-bg);   color: var(--green); }
+
+  /* ── 반응형 ── */
+  @media (max-width: 1100px) { .kpi-bar { grid-template-columns: repeat(3,1fr); } }
+  @media (max-width: 700px)  {
+    .kpi-bar { grid-template-columns: repeat(2,1fr); }
+    .site-header { height: auto; min-height: 56px; padding: 10px 16px; flex-wrap: wrap; row-gap: 4px; }
+    .header-meta { flex-basis: 100%; text-align: left; line-height: 1.5; max-height: 1.5em; overflow: hidden; }
+    .main { padding: 14px 16px 40px; }
+    .detail-panel { width: 100vw; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="../data/quality.js"></script><!-- 데이터 품질 결과(없으면 품질 표시만 빠짐) -->
+</head>
+<body>
+
+<!-- ══ 헤더 ══ -->
+<header class="site-header">
+  <div style="display:flex;align-items:center;gap:14px;">
+    <a href="../" style="flex-shrink:0;color:#B9C0C7;font-size:12px;text-decoration:none;border:1px solid rgba(185,192,199,.45);border-radius:20px;padding:5px 12px;white-space:nowrap;">← 마케팅팀</a>
+    <div>
+      <div class="site-title">전국 착공현황</div>
+      <div class="site-sub">서울 · 부산 · 대구 · 인천 · 대전 · 울산 · 세종 · 경기 · 강원 · 충북 · 충남 · 전북 · 전남광주 · 경북 · 경남 · 제주 — 아파트 · SOC·공공시설</div>
+    </div>
+  </div>
+  <div class="header-meta" id="header-meta">
+    기준일 2026.12.11 (초기 구축)<br>
+    청약홈 입주자모집공고 · 국토부 세움터·건축HUB(착공·연면적) · 호갱노노·네이버부동산·부동산114·언론 보도 교차확인 · 레미콘 물량은 세대수 기반 추정
+  </div>
+</header>
+
+<!-- ══ 메인 ══ -->
+<main class="main">
+
+  <!-- 탭 전환 -->
+  <div class="tab-switch">
+    <button class="tab-btn active" id="tabbtn-apt" onclick="showTab('apt')">🏢 아파트 착공현황</button>
+    <button class="tab-btn" id="tabbtn-soc" onclick="showTab('soc')">🛣 SOC·공공시설 현황</button>
+  </div>
+
+  <div id="panel-apt">
+
+  <!-- KPI 바 -->
+  <div class="kpi-bar kpi-apt">
+    <div class="kpi r0">
+      <div class="kpi-label">서울</div>
+      <div class="kpi-val" id="kpi-r0">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi r1">
+      <div class="kpi-label">부산</div>
+      <div class="kpi-val" id="kpi-r1">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi r2">
+      <div class="kpi-label">대구</div>
+      <div class="kpi-val" id="kpi-r2">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi r3">
+      <div class="kpi-label">인천</div>
+      <div class="kpi-val" id="kpi-r3">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi r4">
+      <div class="kpi-label">대전</div>
+      <div class="kpi-val" id="kpi-r4">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi r5">
+      <div class="kpi-label">울산</div>
+      <div class="kpi-val" id="kpi-r5">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi r6">
+      <div class="kpi-label">세종</div>
+      <div class="kpi-val" id="kpi-r6">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi r7">
+      <div class="kpi-label">경기</div>
+      <div class="kpi-val" id="kpi-r7">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi r8">
+      <div class="kpi-label">강원</div>
+      <div class="kpi-val" id="kpi-r8">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi r9">
+      <div class="kpi-label">충북</div>
+      <div class="kpi-val" id="kpi-r9">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi r10">
+      <div class="kpi-label">충남</div>
+      <div class="kpi-val" id="kpi-r10">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi r11">
+      <div class="kpi-label">전북</div>
+      <div class="kpi-val" id="kpi-r11">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi r12">
+      <div class="kpi-label">전남광주</div>
+      <div class="kpi-val" id="kpi-r12">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi r13">
+      <div class="kpi-label">경북</div>
+      <div class="kpi-val" id="kpi-r13">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi r14">
+      <div class="kpi-label">경남</div>
+      <div class="kpi-val" id="kpi-r14">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi r15">
+      <div class="kpi-label">제주</div>
+      <div class="kpi-val" id="kpi-r15">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+    <div class="kpi total">
+      <div class="kpi-label">전체</div>
+      <div class="kpi-val" id="kpi-total">—</div>
+      <div class="kpi-sub">개 현장</div>
+    </div>
+  </div>
+
+  <!-- 필터 패널 -->
+  <div class="filter-panel">
+    <div class="filter-group">
+      <span class="filter-label">광역시도 (복수 선택)</span>
+      <div class="dd" id="f-region"></div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">시·군·구 (복수 선택)</span>
+      <div class="dd" id="f-sgg"></div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">착공 상태</span>
+      <select id="f-status">
+        <option value="">전체</option>
+        <option value="공사중">공사중</option>
+        <option value="착공임박">착공임박</option>
+        <option value="착공예정">착공예정</option>
+        <option value="인허가진행">인허가진행</option>
+        <option value="시공사미정">시공사미정</option>
+        <option value="중기예정">중기예정</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">건설사</span>
+      <select id="f-builder">
+        <option value="">전체</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">유형</span>
+      <select id="f-type">
+        <option value="">전체</option>
+        <option value="아파트">아파트</option>
+        <option value="주상복합">주상복합</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">분양여부</span>
+      <select id="f-sale">
+        <option value="">전체</option>
+        <option value="분양완료">분양완료</option>
+        <option value="분양예정">분양예정</option>
+        <option value="청약진행중">청약진행중</option>
+        <option value="후분양예정">후분양예정</option>
+        <option value="미확인">미확인</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">검증 상태</span>
+      <select id="f-verify">
+        <option value="">전체</option>
+        <option value="검증 완료">검증 완료</option>
+        <option value="확인 필요">확인 필요</option>
+        <option value="검증 실패">검증 실패</option>
+        <option value="dup">중복 의심</option>
+        <option value="passed">착공예정일 경과(실착공 미확인)</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">최소 세대수</span>
+      <select id="f-units">
+        <option value="0">제한 없음</option>
+        <option value="300">300세대 이상</option>
+        <option value="500">500세대 이상</option>
+        <option value="1000">1,000세대 이상</option>
+        <option value="2000">2,000세대 이상</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">단지명 검색</span>
+      <input type="text" id="f-search" placeholder="단지명 · 건설사 · 구군 검색...">
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="applyFilter()">조회</button>
+      <button class="btn btn-reset" onclick="resetFilter()">초기화</button>
+      <button class="btn btn-export" onclick="exportExcel()">EXCEL 다운로드</button>
+    </div>
+  </div>
+
+  <!-- 결과 바 -->
+  <div class="result-bar">
+    <div class="result-count">조회 결과 <strong id="result-num">0</strong>건
+      <span id="remicon-sum" style="margin-left:10px;font-size:12px;color:var(--teal);font-weight:600;"></span>
+      <span id="new-note" style="margin-left:8px;font-size:11px;color:var(--pink);display:none;">
+        🆕 분홍 행 = 신규 추가 현장
+      </span>
+    </div>
+    <div style="font-size:11px;color:var(--ink-faint);" title="조회 버튼은 아래 저장된 최신 현장 목록을 지역·상태·건설사 등 조건으로 다시 걸러 보여줍니다. 청약홈·세움터·건축HUB·부동산 포털을 실시간으로 재조회하는 기능은 아니며, 현장 목록은 담당자가 청약홈·보도·포털을 조사해 입력하고(AI 보조 포함), 착공 월은 건축HUB·세움터로 자동 점검하며, 모든 항목은 자동 검증 규칙(데이터 품질 관리)으로 매일 점검합니다. 검증 상태 표시: 검증 완료 / 확인 필요 / 검증 실패.">
+      행 클릭 → 상세 보기 &nbsp;|&nbsp; 열 헤더 클릭 → 정렬 &nbsp;|&nbsp; ⓘ 조회 안내<a class="internal-only" href="quality.html" style="margin-left:10px;color:var(--teal);text-decoration:none;font-weight:600;">데이터 품질 관리 →</a>
+    </div>
+  </div>
+
+  <!-- 테이블 -->
+  <div class="table-wrap">
+    <div class="table-scroll">
+      <table id="main-table">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)"  class="sorted-asc" data-col="0" data-dir="asc">No</th>
+            <th onclick="sortTable(1)"  data-col="1">단지명</th>
+            <th onclick="sortTable(2)"  data-col="2">광역</th>
+            <th onclick="sortTable(3)"  data-col="3">시·군·구</th>
+            <th onclick="sortTable(4)"  data-col="4">건설사</th>
+            <th onclick="sortTable(5)"  data-col="5">착공(예정)</th>
+            <th onclick="sortTable(6)"  data-col="6">준공(예정)</th>
+            <th onclick="sortTable(7)"  data-col="7">세대수</th>
+            <th onclick="sortTable(8)"  data-col="8">착공면적(㎡)</th>
+            <th onclick="sortTable(14)" data-col="14">레미콘 추정(㎥)</th>
+            <th onclick="sortTable(9)"  data-col="9">유형</th>
+            <th onclick="sortTable(10)" data-col="10">착공 상태</th>
+            <th onclick="sortTable(11)" data-col="11">분양여부</th>
+            <th>비고</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  </div><!-- /panel-apt -->
+
+  <!-- ══ SOC·공공시설 패널 ══ -->
+  <div id="panel-soc" style="display:none">
+
+  <div class="info-banner">
+    ⓘ 아파트 페이지(호갱노노·네이버부동산·부동산114·청약홈)와 달리 도로·터널·관공서는 단지별 조회가 가능한 소비자 포털이 없어, 국토교통부·지자체 발주자료·뉴스 보도를 교차확인해 수기로 등록합니다. 레미콘 추정은 <b>연면적(㎡) 기반 건물류(관공서·공공시설)에만</b> 표시하고, 도로·교량·철도는 구조형식별 편차가 커서 신뢰할 만한 단위계수를 확보하지 못해 "산출곤란"으로 표기합니다.
+  </div>
+
+  <!-- KPI 바 -->
+  <div class="kpi-bar">
+    <div class="kpi road">   <div class="kpi-label">도로</div>   <div class="kpi-val" id="kpi-road-soc">—</div>   <div class="kpi-sub">개 사업</div></div>
+    <div class="kpi bridge"> <div class="kpi-label">교량</div>   <div class="kpi-val" id="kpi-bridge-soc">—</div> <div class="kpi-sub">개 사업</div></div>
+    <div class="kpi rail">   <div class="kpi-label">철도</div>   <div class="kpi-val" id="kpi-rail-soc">—</div>   <div class="kpi-sub">개 사업</div></div>
+    <div class="kpi gov">    <div class="kpi-label">관공서</div> <div class="kpi-val" id="kpi-gov-soc">—</div>    <div class="kpi-sub">개 사업</div></div>
+    <div class="kpi pub">    <div class="kpi-label">공공시설</div><div class="kpi-val" id="kpi-pub-soc">—</div>   <div class="kpi-sub">개 사업</div></div>
+    <div class="kpi total">  <div class="kpi-label">전체</div>   <div class="kpi-val" id="kpi-total-soc">—</div>  <div class="kpi-sub">개 사업</div></div>
+  </div>
+
+  <!-- 필터 패널 -->
+  <div class="filter-panel">
+    <div class="filter-group">
+      <span class="filter-label">광역시도</span>
+      <select id="f-region-soc">
+        <option value="">전체</option>
+        <option value="서울">서울</option>
+        <option value="부산">부산</option>
+        <option value="대구">대구</option>
+        <option value="인천">인천</option>
+        <option value="대전">대전</option>
+        <option value="울산">울산</option>
+        <option value="세종">세종</option>
+        <option value="경기">경기</option>
+        <option value="강원">강원</option>
+        <option value="충북">충북</option>
+        <option value="충남">충남</option>
+        <option value="전북">전북</option>
+        <option value="전남광주">전남광주</option>
+        <option value="경북">경북</option>
+        <option value="경남">경남</option>
+        <option value="제주">제주</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">카테고리</span>
+      <select id="f-cat-soc">
+        <option value="">전체</option>
+        <option value="도로">도로</option>
+        <option value="교량">교량</option>
+        <option value="철도">철도</option>
+        <option value="관공서">관공서</option>
+        <option value="공공시설">공공시설</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">착공 상태</span>
+      <select id="f-status-soc">
+        <option value="">전체</option>
+        <option value="공사중">공사중</option>
+        <option value="착공임박">착공임박</option>
+        <option value="착공예정">착공예정</option>
+        <option value="인허가진행">인허가진행</option>
+        <option value="중기예정">중기예정</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">사업명 · 발주처 검색</span>
+      <input type="text" id="f-search-soc" placeholder="사업명 · 발주처 · 시공사 · 구군 검색...">
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="applyFilterSoc()">조회</button>
+      <button class="btn btn-reset" onclick="resetFilterSoc()">초기화</button>
+      <button class="btn btn-export" onclick="exportExcelSoc()">EXCEL 다운로드</button>
+    </div>
+  </div>
+
+  <!-- 결과 바 -->
+  <div class="result-bar">
+    <div class="result-count">조회 결과 <strong id="result-num-soc">0</strong>건
+      <span id="remicon-sum-soc" style="margin-left:10px;font-size:12px;color:var(--teal);font-weight:600;"></span>
+      <span id="new-note-soc" style="margin-left:8px;font-size:11px;color:var(--pink);display:none;">
+        🆕 분홍 행 = 신규 추가 사업
+      </span>
+    </div>
+    <div style="font-size:11px;color:var(--ink-faint);">
+      행 클릭 → 상세 보기 &nbsp;|&nbsp; 열 헤더 클릭 → 정렬
+    </div>
+  </div>
+
+  <!-- 테이블 -->
+  <div class="table-wrap">
+    <div class="table-scroll">
+      <table id="main-table-soc">
+        <thead>
+          <tr>
+            <th onclick="sortTableSoc(0)"  class="sorted-asc" data-col="0" data-dir="asc">No</th>
+            <th onclick="sortTableSoc(1)"  data-col="1">사업명</th>
+            <th onclick="sortTableSoc(2)"  data-col="2">카테고리</th>
+            <th onclick="sortTableSoc(3)"  data-col="3">광역</th>
+            <th onclick="sortTableSoc(4)"  data-col="4">시·군·구</th>
+            <th onclick="sortTableSoc(5)"  data-col="5">발주처</th>
+            <th onclick="sortTableSoc(6)"  data-col="6">시공사</th>
+            <th onclick="sortTableSoc(7)"  data-col="7">착공(예정)</th>
+            <th onclick="sortTableSoc(8)"  data-col="8">준공(예정)</th>
+            <th data-col="11">규모</th>
+            <th onclick="sortTableSoc(12)" data-col="12">총사업비(억원)</th>
+            <th onclick="sortTableSoc(16)" data-col="16">레미콘 추정(㎥)</th>
+            <th onclick="sortTableSoc(13)" data-col="13">착공 상태</th>
+            <th>비고</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-soc"></tbody>
+      </table>
+    </div>
+  </div>
+
+  </div><!-- /panel-soc -->
+
+</main>
+
+<!-- 상세 슬라이드오버 -->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetail(event)">
+  <div class="detail-panel" id="detail-panel">
+    <div class="detail-header">
+      <div class="detail-title" id="d-name">—</div>
+      <button class="btn-close" onclick="closeDetailPanel()">×</button>
+    </div>
+    <div id="d-body"></div>
+  </div>
+</div>
+
+<!-- SOC 상세 슬라이드오버 -->
+<div class="detail-overlay" id="detail-overlay-soc" onclick="closeDetailSoc(event)">
+  <div class="detail-panel" id="detail-panel-soc">
+    <div class="detail-header">
+      <div class="detail-title" id="d-name-soc">—</div>
+      <button class="btn-close" onclick="closeDetailPanelSoc()">×</button>
+    </div>
+    <div id="d-body-soc"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// 데이터
+// ══════════════════════════════════════════
+const RAW = [
+];
+// 착공 월 근거(construction/tools/start_dates.py가 자동 기록): HUB=건축HUB · 세움터=세움터 착공 면적 추정 · 수동=직접 입력
+const START_SRC = {"기준":{},"r":{}};
+
+// 상태 → CSS 클래스
+const statusClass = {
+  "공사중":"s-active","착공임박":"s-imminent","착공예정":"s-planned",
+  "인허가진행":"s-permit","시공사미정":"s-nocon","중기예정":"s-mid"
+};
+// 광역 → 배지 CSS
+const REGIONS = ["서울", "부산", "대구", "인천", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남광주", "경북", "경남", "제주"];
+const regionClass = {"서울": "badge-r0", "부산": "badge-r1", "대구": "badge-r2", "인천": "badge-r3", "대전": "badge-r4", "울산": "badge-r5", "세종": "badge-r6", "경기": "badge-r7", "강원": "badge-r8", "충북": "badge-r9", "충남": "badge-r10", "전북": "badge-r11", "전남광주": "badge-r12", "경북": "badge-r13", "경남": "badge-r14", "제주": "badge-r15"};
+// 분양여부 → 카테고리 / 배지 CSS
+function saleCategory(v) {
+  if (!v) return "미확인";
+  if (v.startsWith("분양완료")) return "분양완료";
+  if (v.startsWith("분양예정")) return "분양예정";
+  if (v.startsWith("청약진행중")) return "청약진행중";
+  if (v.startsWith("후분양예정")) return "후분양예정";
+  return "미확인";
+}
+const saleClass = {
+  "분양완료":"sale-done","분양예정":"sale-plan","청약진행중":"sale-sub",
+  "후분양예정":"sale-pre","미확인":"sale-unknown"
+};
+
+// ── 레미콘·시멘트 추정 물량 ──
+// 착공현황 원자료에는 레미콘/콘크리트 물량이 없어 세대수로 개략 추정한다.
+// 원단위 130㎥/세대 = 아파트 1세대당 레미콘 소요량 산업계 통용치(60~200㎥)의 중앙값,
+//   지상 골조 + 지하주차장 + 기초 포함 개략치. 세대수 미확인 시 산출 불가.
+// 시멘트 환산 0.30t/㎥ = 레미콘 1㎥당 시멘트 평균 함유량 가정.
+const REMICON_PER_UNIT = 130;
+const CEMENT_PER_M3 = 0.30;
+// 착공 월 근거 — START_SRC(construction/tools/start_dates.py 자동 기록)
+const SRC_LABEL = { HUB: ['hub', 'HUB'], '세움터': ['seum', '세움터'], '수동': ['man', '수동'] };
+function srcOf(no) { return (typeof START_SRC !== 'undefined' && START_SRC.r && START_SRC.r[no]) || ['수동', '직접 입력한 값']; }
+function srcTag(no) { const [k, t] = srcOf(no), [cls, lab] = SRC_LABEL[k] || SRC_LABEL['수동']; return `<span class="src-tag ${cls}" title="${String(t).replace(/"/g, '&quot;')}">${lab}</span>`; }
+function srcText(no) { const [k, t] = srcOf(no); return `${k === 'HUB' ? '건축HUB' : k} — ${t}`; }
+// 착공 근거를 사실 그대로 구분: 실착공(공식 실제착공일) / 예정·경과(공식 착공예정일, 실제 착공 기록 없음) / 예정 / 추정 / 수동 / 미확인
+const THIS_YM = new Date().toLocaleDateString('sv-SE').slice(0, 7);
+function startKind(r) {
+  const [k, t] = srcOf(r[0]);
+  if (/미확인/.test(r[5])) return ['unk', '미확인', '착공월 미확인'];
+  if (k === 'HUB' && /실제착공일/.test(t)) return ['hub', '실착공', t];
+  if (k === 'HUB') {
+    const m = String(t).match(/(\d{4})-(\d{2})-\d{2}/), ym = m ? `${m[1]}-${m[2]}` : '';
+    return ym && ym <= THIS_YM ? ['passed', '예정·경과', t + ' — 예정일이 지났으나 실제 착공일 기록은 아직 없음'] : ['plan', '예정', t];
+  }
+  if (k === '세움터') return ['seum', '추정', t];
+  return ['man', '수동', t];
+}
+function srcTag(no) {
+  const r = RAW.find(x => x[0] === no); if (!r) return '';
+  const [cls, lab, t] = startKind(r);
+  return `<span class="src-tag ${cls}" title="${esc(t)}">${lab}</span>`;
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+const HAS_Q = typeof QUALITY !== 'undefined' && QUALITY && QUALITY.sites;
+function qOf(r, kind = 'A') { return HAS_Q ? QUALITY.sites[kind + r[0]] : null; }
+function qOpen(q) { return q ? q.iss.filter(i => !i[4] && i[1] !== 'info') : []; }
+function qChip(r, kind = 'A') {
+  const q = qOf(r, kind); if (!q) return '';
+  const cls = { '검증 완료': 'ok', '확인 필요': 'need', '검증 실패': 'fail' }[q.st] || 'need';
+  const tip = qOpen(q).map(i => '· ' + i[3]).join('\n') || '자동 검증 규칙을 모두 통과';
+  return `<span class="vq ${cls}" title="${esc(q.st + '\n' + tip)}">${q.st === '검증 완료' ? '✓' : q.st === '검증 실패' ? '✕ 실패' : '확인 필요'}</span>`;
+}
+function qHas(r, code, kind = 'A') { const q = qOf(r, kind); return !!q && q.iss.some(i => i[0] === code && !i[4]); }
+function estRemicon(units) {
+  if (units == null) return null;
+  return Math.round(units * REMICON_PER_UNIT / 100) * 100;
+}
+function estCement(units) {
+  const v = estRemicon(units);
+  return v == null ? null : Math.round(v * CEMENT_PER_M3 / 10) * 10;
+}
+function fmtRemiconTotal(total) {
+  if (!total) return '';
+  if (total >= 10000) return `레미콘 추정 합계 약 ${(total/10000).toLocaleString(undefined,{maximumFractionDigits:1})}만 ㎥`;
+  return `레미콘 추정 합계 약 ${total.toLocaleString()} ㎥`;
+}
+
+let currentData = [...RAW];
+let sortCol = 0, sortDir = 'asc';
+
+// ── KPI 계산 ──
+function updateKPI(data) {
+  const counts = Object.fromEntries(REGIONS.map(r => [r, 0]));
+  data.forEach(r => { if (counts[r[2]] !== undefined) counts[r[2]]++; });
+  REGIONS.forEach((r, i) => { document.getElementById('kpi-r' + i).textContent = counts[r]; });
+  document.getElementById('kpi-total').textContent = data.length;
+}
+
+// ── 건설사 필터 채우기 ──
+function populateBuilderFilter() {
+  const sel = document.getElementById('f-builder');
+  const builders = [...new Set(RAW.map(r=>r[4]))].sort();
+  builders.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b; opt.textContent = b;
+    sel.appendChild(opt);
+  });
+}
+
+// ── 렌더 ──
+function render(data) {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  document.getElementById('result-num').textContent = data.length;
+  const hasNew = data.some(r=>r[13]);
+  document.getElementById('new-note').style.display = hasNew ? '' : 'none';
+
+  const remTotal = data.reduce((s,r)=> s + (estRemicon(r[7]) || 0), 0);
+  document.getElementById('remicon-sum').textContent = fmtRemiconTotal(remTotal);
+
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="14">
+      <div class="empty-state">
+        <div class="icon">🔍</div>
+        <p>조건에 맞는 현장이 없습니다.</p>
+      </div>
+    </td></tr>`;
+    updateKPI([]);
+    return;
+  }
+
+  data.forEach((r, idx) => {
+    const tr = document.createElement('tr');
+    if (r[13]) tr.className = 'row-new';
+    tr.style.cursor = 'pointer';
+    tr.onclick = () => openDetail(r);
+
+    const units = r[7] != null ? r[7].toLocaleString() : '미확인';
+    const area  = r[8] != null ? r[8].toLocaleString() + ' ㎡' : '미확인';
+    const sc    = statusClass[r[10]] || '';
+    const rc    = regionClass[r[2]] || '';
+    const slc   = saleClass[saleCategory(r[11])] || 'sale-unknown';
+    const rem   = estRemicon(r[7]);
+    const remCell = rem == null
+      ? '<span style="color:var(--ink-faint)">산출불가</span>'
+      : rem.toLocaleString();
+    const newMark = r[13] ? ' <span style="color:var(--pink);font-size:10px;">🆕</span>' : '';
+    // 분양여부 "분양완료(2025.11)" → 배지 "분양완료" + 아래 "2025.11"
+    const saleText = r[11] || '미확인';
+    const sm = saleText.match(/^([^(]+)\((.*)\)$/);
+    const saleMain = sm ? sm[1].trim() : saleText;
+    const saleDetail = sm ? sm[2] : '';
+
+    tr.innerHTML = `
+      <td class="td-no">${idx+1}</td>
+      <td class="td-name"><span class="clip" title="${esc(r[1])}">${esc(r[1])}</span>${newMark}${qChip(r)}</td>
+      <td class="td-center"><span class="badge ${rc}">${esc(r[2])}</span></td>
+      <td>${esc(r[3])}</td>
+      <td><span class="clip clip-builder" title="${esc(r[4])}">${esc(r[4])}</span></td>
+      <td class="td-center">${esc(r[5])}${srcTag(r[0])}</td>
+      <td class="td-center">${esc(r[6])}</td>
+      <td class="td-num" style="font-weight:${r[7]>=1000?'700':'400'}">${units}</td>
+      <td class="td-num">${area}</td>
+      <td class="td-num">${remCell}</td>
+      <td class="td-center">${r[9]}</td>
+      <td class="td-center"><span class="status ${sc}">${esc(r[10])}</span>${qHas(r, 'B5_done_passed') ? '<span class="st-flag" title="준공(예정)월이 지났으나 사용승인을 공식 확인하지 못함">준공예정 경과·확인 필요</span>' : ''}</td>
+      <td class="td-center td-sale" title="${saleText}"><span class="sale-badge ${slc}">${saleMain}</span>${saleDetail ? `<div class="sale-detail">${saleDetail}</div>` : ''}</td>
+      <td class="td-note">${esc(r[12])}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  updateKPI(data);
+}
+
+// ── 필터 적용 ──
+// ── 복수 선택 드롭다운(체크박스) — 광역시도·시·군·구 공통 ──
+const SIDO_ORDER = REGIONS;
+function makeMulti(root, { aria, placeholder, unit, groups, disabledText, onChange }) {
+  const sel = new Set();
+  root.innerHTML = `<button type="button" class="ddBtn" aria-haspopup="listbox" aria-expanded="false"></button><div class="ddPanel" role="listbox" aria-multiselectable="true" aria-label="${aria}"></div>`;
+  const btn = root.querySelector('.ddBtn'), panel = root.querySelector('.ddPanel');
+  const items = () => groups().flatMap(g => g.items);
+  function label() {
+    const all = items(), picked = all.filter(it => sel.has(it.value)), n = picked.length;
+    btn.disabled = !all.length && !!disabledText;
+    btn.classList.toggle('has', n > 0);
+    btn.textContent = !all.length ? (disabledText || placeholder) : !n ? placeholder
+      : n === all.length && n > 1 ? `전체 선택(${n}${unit})` : n <= 2 ? picked.map(it => it.short || it.label).join(', ') : `${picked[0].short || picked[0].label} 외 ${n - 1}${unit}`;
+  }
+  function render() {
+    const gs = groups(), valid = new Set(gs.flatMap(g => g.items.map(it => it.value)));
+    [...sel].forEach(v => { if (!valid.has(v)) sel.delete(v); });            // 목록에서 빠진 항목은 선택도 해제
+    panel.innerHTML = !valid.size ? '' : gs.map(g => (g.label ? `<div class="ddGroup">${g.label}</div>` : '')
+        + g.items.map(it => `<label class="ddItem"><input type="checkbox" value="${it.value}"${sel.has(it.value) ? ' checked' : ''}>${it.label}</label>`).join('')).join('')
+      + '<div class="ddActions"><button type="button" data-act="all">전체 선택</button><button type="button" data-act="none">선택 해제</button></div>';
+    label();
+  }
+  const close = () => { panel.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); };
+  btn.addEventListener('click', () => {
+    const open = !panel.classList.contains('open');
+    document.querySelectorAll('.ddPanel.open').forEach(p => { p.classList.remove('open'); p.previousElementSibling.setAttribute('aria-expanded', 'false'); });
+    panel.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open));
+  });
+  panel.addEventListener('change', e => {
+    if (e.target.type !== 'checkbox') return;
+    if (e.target.checked) sel.add(e.target.value); else sel.delete(e.target.value);
+    label(); onChange();
+  });
+  panel.addEventListener('click', e => {
+    const act = e.target.dataset && e.target.dataset.act; if (!act) return;
+    panel.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = act === 'all'; if (cb.checked) sel.add(cb.value); else sel.delete(cb.value); });
+    label(); onChange();
+  });
+  document.addEventListener('click', e => { if (!root.contains(e.target)) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  return { sel, render, close, clear() { sel.clear(); close(); render(); } };
+}
+const sggOf = sd => [...new Set(RAW.filter(r => r[2] === sd).map(r => r[3]))].sort((a, b) => a.localeCompare(b, 'ko'));
+const regionDD = makeMulti(document.getElementById('f-region'), {
+  aria: '광역시도', placeholder: '전체', unit: '개',
+  groups: () => [{ label: '', items: SIDO_ORDER.filter(sd => RAW.some(r => r[2] === sd)).map(sd => ({ value: sd, label: sd })) }],
+  onChange: () => { sggDD.render(); applyFilter(); },
+});
+// 시·군·구: 고른 광역시도의 관할만(여러 광역이면 광역별로 묶음). 값은 '광역|시군구' — 부산·대구·울산의 같은 구 이름 구분
+const sggDD = makeMulti(document.getElementById('f-sgg'), {
+  aria: '시·군·구', placeholder: '전체', unit: '곳', disabledText: '광역시도 먼저 선택',
+  groups: () => {
+    const sds = SIDO_ORDER.filter(sd => regionDD.sel.has(sd));
+    return sds.map(sd => ({ label: sds.length > 1 ? sd : '', items: sggOf(sd).map(g => ({ value: `${sd}|${g}`, label: g, short: sds.length > 1 ? `${sd} ${g}` : g })) }));
+  },
+  onChange: () => applyFilter(),
+});
+
+function applyFilter() {
+  const regions = regionDD.sel, sggs = sggDD.sel;
+  const status  = document.getElementById('f-status').value;
+  const builder = document.getElementById('f-builder').value;
+  const type    = document.getElementById('f-type').value;
+  const sale    = document.getElementById('f-sale').value;
+  const minU    = parseInt(document.getElementById('f-units').value)||0;
+  const kw      = document.getElementById('f-search').value.trim().toLowerCase();
+  const verify  = document.getElementById('f-verify').value;
+
+  currentData = RAW.filter(r => {
+    if (verify === 'dup' && !(qHas(r, 'H1_dup_suspect') || qHas(r, 'H2_dup_confirmed'))) return false;
+    if (verify === 'passed' && startKind(r)[0] !== 'passed') return false;
+    if (verify && verify !== 'dup' && verify !== 'passed' && (!qOf(r) || qOf(r).st !== verify)) return false;
+    if (regions.size && !regions.has(r[2])) return false;
+    if (sggs.size && !sggs.has(`${r[2]}|${r[3]}`)) return false;
+    if (status  && r[10]!== status)  return false;
+    if (builder && r[4] !== builder) return false;
+    if (type    && r[9] !== type)    return false;
+    if (sale    && saleCategory(r[11]) !== sale) return false;
+    if (minU && (r[7]==null || r[7]<minU)) return false;
+    if (kw && !`${r[1]} ${r[4]} ${r[3]}`.toLowerCase().includes(kw)) return false;
+    return true;
+  });
+  sortData();
+  render(currentData);
+}
+
+// ── 초기화 ──
+function resetFilter() {
+  ['f-status','f-builder','f-type','f-sale','f-units','f-verify'].forEach(id=>{
+    document.getElementById(id).value='';
+  });
+  regionDD.clear(); sggDD.clear();
+  document.getElementById('f-search').value='';
+  currentData = [...RAW];
+  sortCol=0; sortDir='asc';
+  document.querySelectorAll('#main-table thead th').forEach(th=>{
+    th.classList.remove('sorted-asc','sorted-desc');
+  });
+  document.querySelector('#main-table thead th[data-col="0"]').classList.add('sorted-asc');
+  render(currentData);
+}
+
+// ── 정렬 ──
+function sortTable(col) {
+  if (sortCol===col) sortDir = sortDir==='asc'?'desc':'asc';
+  else { sortCol=col; sortDir='asc'; }
+  document.querySelectorAll('#main-table thead th').forEach(th=>{
+    th.classList.remove('sorted-asc','sorted-desc');
+  });
+  const th = document.querySelector(`#main-table thead th[data-col="${col}"]`);
+  if (th) th.classList.add(sortDir==='asc'?'sorted-asc':'sorted-desc');
+  sortData();
+  render(currentData);
+}
+
+function sortData() {
+  currentData.sort((a,b)=>{
+    let va, vb;
+    if (sortCol === 14) { va = estRemicon(a[7]); vb = estRemicon(b[7]); }
+    else { va = a[sortCol]; vb = b[sortCol]; }
+    if (va==null) va = sortDir==='asc'?Infinity:-Infinity;
+    if (vb==null) vb = sortDir==='asc'?Infinity:-Infinity;
+    if (typeof va==='string') return sortDir==='asc'?va.localeCompare(vb,'ko'):vb.localeCompare(va,'ko');
+    return sortDir==='asc'?va-vb:vb-va;
+  });
+}
+
+// ── 상세 패널 ──
+function openDetail(r) {
+  document.getElementById('d-name').textContent = r[1];
+  const rows = [
+    ['광역시도',    esc(r[2])],
+    ['시·군·구',   esc(r[3])],
+    ['건설사',      esc(r[4])],
+    ['착공(예정)',  esc(r[5])],
+    ['착공일 근거', esc(srcText(r[0])) + ' ' + srcTag(r[0])],
+    ['준공(예정)',  esc(r[6])],
+    ['세대수',      r[7]!=null?r[7].toLocaleString()+'세대':'미확인'],
+    ['착공면적',    r[8]!=null?r[8].toLocaleString()+' ㎡':'미확인 (세움터 교차검증 필요)'],
+    ['유형',        r[9]],
+    ['착공 상태',   r[10]],
+    ['분양여부',    esc(r[11])],
+    ['레미콘 추정', r[7]!=null ? '약 '+estRemicon(r[7]).toLocaleString()+' ㎥' : '산출불가 (세대수 미확인)'],
+    ['시멘트 환산', r[7]!=null ? '약 '+estCement(r[7]).toLocaleString()+' 톤' : '산출불가 (세대수 미확인)'],
+    ['신규 추가',   r[13]?'🆕 신규 추가 현장':'기존 현장'],
+  ];
+  const q = qOf(r);
+  if (q) {
+    const items = q.iss.filter(i => i[1] !== 'info' || i[0] === 'B8_planned_start_passed');
+    rows.unshift(['검증 상태', qChip(r) + ' ' + esc(q.st)]);
+    rows.push(['현장 ID', esc(q.id)], ['마지막 수정', esc(q.last || '—')]);
+    if (items.length) rows.push(['점검 결과', '<ul class="q-list">' + items.map(i => `<li class="${i[4] ? 'ack' : ''}">${esc(i[3])}${i[4] ? ' (관리자 확인: ' + esc(i[4]) + ')' : ''}</li>`).join('') + '</ul>']);
+  }
+  document.getElementById('d-body').innerHTML = `
+    ${rows.map(([k,v])=>`
+      <div class="detail-row">
+        <div class="detail-key">${k}</div>
+        <div class="detail-val">${v}</div>
+      </div>`).join('')}
+    <div class="detail-note">${esc(r[12])}</div>
+    <div class="detail-note" style="margin-top:10px;font-size:11px;line-height:1.55;">
+      ※ 레미콘·시멘트 물량은 <b>세대수 × ${REMICON_PER_UNIT}㎥/세대</b>(아파트 세대당 레미콘 소요량 산업계 통용치 60~200㎥의 중앙값, 지하주차장·기초 포함 개략치)와 시멘트 <b>${CEMENT_PER_M3}t/㎥</b> 가정으로 자동 산출한 <b>추정치</b>입니다. 실제 물량은 골조형식·층수·지하규모·기초공법에 따라 ±30% 이상 차이날 수 있습니다.
+    </div>
+    <a class="eais-btn" href="https://www.eais.go.kr/modistatsdscview.do" target="_blank" rel="noopener">
+      🔍 세움터에서 착공면적 직접 조회 →
+    </a>
+  `;
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+function closeDetail(e) {
+  if (e.target===document.getElementById('detail-overlay')) closeDetailPanel();
+}
+function closeDetailPanel() {
+  document.getElementById('detail-overlay').classList.remove('open');
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDetailPanel(); });
+
+// ── EXCEL 다운로드 (화면에 보이는 표 그대로, xlsx 서식) ──
+async function exportExcel() {
+  if (typeof ExcelJS === 'undefined') {
+    alert('엑셀 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해주세요.');
+    return;
+  }
+
+  const hdr = ['No','단지명','광역','시·군·구','건설사','착공(예정)','착공일 근거','준공(예정)','세대수','착공면적(㎡)','레미콘 추정(㎥)','유형','착공 상태','분양여부','비고','검증 상태','확인 사유','착공 근거 구분'];
+  const colWidths = [5, 34, 8, 14, 20, 14, 40, 14, 10, 14, 15, 10, 12, 20, 46, 11, 50, 12];
+
+  const wb = new ExcelJS.Workbook();
+  wb.creator = '한라시멘트 마케팅팀';
+  wb.created = new Date();
+
+  // 광역시도별로 시트를 나눔(지금 조회된 현장만, 시트마다 No 1부터)
+  const groups = SIDO_ORDER.map(sd => [sd, currentData.filter(r => r[2] === sd)]).filter(([, rows]) => rows.length);
+  if (!groups.length) { alert('조회된 현장이 없습니다.'); return; }
+  groups.forEach(([sd, rows]) => {
+    const ws = wb.addWorksheet(sd, { views: [{ state: 'frozen', ySplit: 1 }] });
+
+    ws.columns = colWidths.map((w, i) => ({ width: w, key: 'c' + i }));
+
+    ws.addRow(hdr);
+    rows.forEach((r, idx) => {
+      ws.addRow([
+        idx + 1,
+        r[1], r[2], r[3], r[4], r[5], srcText(r[0]), r[6],
+        r[7] != null ? r[7] : '미확인',
+        r[8] != null ? r[8] : '미확인',
+        estRemicon(r[7]) != null ? estRemicon(r[7]) : '산출불가',
+        r[9], r[10], r[11],
+        r[12],
+        qOf(r) ? qOf(r).st : '—',
+        qOpen(qOf(r)).map(i => i[3]).join(' / '),
+        startKind(r)[1]
+      ]);
+    });
+
+    const headerRow = ws.getRow(1);
+    headerRow.height = 22;
+    headerRow.eachCell(cell => {
+      cell.font = { name: '맑은 고딕', size: 10.5, bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF24282C' } };
+      cell.alignment = { horizontal: 'center', vertical: 'middle' };
+      cell.border = {
+        top: { style: 'thin', color: { argb: 'FF24282C' } },
+        bottom: { style: 'thin', color: { argb: 'FF24282C' } },
+        left: { style: 'thin', color: { argb: 'FF24282C' } },
+        right: { style: 'thin', color: { argb: 'FF24282C' } }
+      };
+    });
+
+    const statusFill = {
+      '공사중':   'FFD1FAE5',
+      '착공임박': 'FFFEF3C7',
+      '착공예정': 'FFDBEAFE',
+      '인허가진행':'FFFFEDD5',
+      '시공사미정':'FFFEE2E2',
+      '중기예정': 'FFEDE9FE'
+    };
+    const statusFont = {
+      '공사중':   'FF166534',
+      '착공임박': 'FFB45309',
+      '착공예정': 'FF1D4ED8',
+      '인허가진행':'FF92400E',
+      '시공사미정':'FFB91C1C',
+      '중기예정': 'FF6D28D9'
+    };
+
+    for (let r = 2; r <= ws.rowCount; r++) {
+      const row = ws.getRow(r);
+      row.height = 20;
+      const dataIdx = r - 2;
+      const rec = rows[dataIdx];
+      row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+        cell.font = { name: '맑은 고딕', size: 10 };
+        cell.alignment = { vertical: 'middle', wrapText: colNumber === 15 || colNumber === 17 };
+        cell.border = {
+          top: { style: 'hair', color: { argb: 'FFDDE3EC' } },
+          bottom: { style: 'hair', color: { argb: 'FFDDE3EC' } },
+          left: { style: 'hair', color: { argb: 'FFDDE3EC' } },
+          right: { style: 'hair', color: { argb: 'FFDDE3EC' } }
+        };
+        if (colNumber === 1 || colNumber === 3 || colNumber === 6 || colNumber === 8 || colNumber === 12 || colNumber === 14) {
+          cell.alignment.horizontal = 'center';
+        }
+        if (colNumber === 9 || colNumber === 10 || colNumber === 11) {
+          cell.alignment.horizontal = 'right';
+          if (typeof cell.value === 'number') cell.numFmt = '#,##0';
+        }
+        if (colNumber === 13 && rec) {
+          const fill = statusFill[rec[10]];
+          const font = statusFont[rec[10]];
+          if (fill) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fill } };
+          if (font) cell.font = { name: '맑은 고딕', size: 10, bold: true, color: { argb: font } };
+          cell.alignment.horizontal = 'center';
+        }
+        if (rec && rec[13] && colNumber !== 13) {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF0F5' } };
+        }
+      });
+    }
+  });
+
+  const buf = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `전국착공현황_${new Date().toLocaleDateString("sv-SE")}.xlsx`;   // 한국 날짜(YYYY-MM-DD)
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+// ── 실시간 검색 ──
+document.getElementById('f-search').addEventListener('input', ()=>{ applyFilter(); });
+['f-status','f-builder','f-type','f-sale','f-units','f-verify'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', applyFilter);
+});
+if (!HAS_Q) document.getElementById('f-verify').closest('.filter-group').style.display = 'none';
+// 기준일: 품질 결과의 기준일(현장 목록·착공 근거 중 가장 최근 갱신일)로 자동 표시
+if (HAS_Q && QUALITY.asof) {
+  const hm = document.getElementById('header-meta');
+  hm.innerHTML = hm.innerHTML.replace(/기준일 [0-9.]+/, '기준일 ' + QUALITY.asof.replace(/-/g, '.'));
+}
+
+// ── 초기화 ──
+populateBuilderFilter();
+regionDD.render(); sggDD.render();
+currentData = [...RAW];
+render(currentData);
+
+// ══════════════════════════════════════════
+// SOC·공공시설 데이터 (아파트와 별개 스키마)
+// ══════════════════════════════════════════
+const RAW_SOC = [
+];
+
+// 카테고리 → CSS 클래스 (SOC 전용). 착공상태·광역 배지는 위 아파트 섹션의
+// statusClass/regionClass를 그대로 재사용(값 집합이 이미 호환됨).
+const catClassSoc = { "도로":"cat-road","교량":"cat-bridge","철도":"cat-rail","관공서":"cat-gov","공공시설":"cat-pub" };
+
+// ── 레미콘 추정 (연면적㎡ 기반 건물류에만 적용) ──
+// 원단위 0.6㎥/㎡ = 공공건축물(관공서·공공시설) 개략치. 도로·교량·철도는
+// 구조형식(터널 라이닝/교량 상·하부구조/토공 비중 등)별 편차가 매우 커서
+// 신뢰할 만한 단위계수를 확보하지 못해 산출하지 않음("산출곤란").
+const REMICON_PER_M2 = 0.6;
+function estRemiconSoc(row) {
+  const cat = row[2], val = row[9], unit = row[10];
+  if (unit !== "㎡" || val == null) return null;
+  if (cat !== "관공서" && cat !== "공공시설") return null;
+  return Math.round(val * REMICON_PER_M2 / 100) * 100;
+}
+function fmtRemiconTotalSoc(total) {
+  if (!total) return '';
+  if (total >= 10000) return `레미콘 추정 합계 약 ${(total/10000).toLocaleString(undefined,{maximumFractionDigits:1})}만 ㎥`;
+  return `레미콘 추정 합계 약 ${total.toLocaleString()} ㎥`;
+}
+function fmtScaleSoc(row) {
+  const val = row[9], unit = row[10], desc = row[11];
+  if (val == null) return desc || '미확인';
+  return `${val.toLocaleString()}${unit}`;
+}
+// 표 칸용: 값이 있으면 '8.2km'만, 없으면 설명을 2줄까지
+function scaleCellSoc(row) {
+  if (row[9] != null) return `<span style="white-space:nowrap">${row[9].toLocaleString()}${row[10]}</span>`;
+  return row[11] ? `<div class="scale-desc">${row[11]}</div>` : '<span style="color:var(--ink-faint)">미확인</span>';
+}
+// 비고를 문장 단위로 끊어 목록으로 (날짜 '2026.4.16'처럼 마침표 뒤에 공백이 없는 곳은 끊지 않음)
+function noteListSoc(text) {
+  if (!text) return '';
+  const parts = text.split(/(?<=\.)\s+(?=\S)/).map(s => s.trim().replace(/\.$/, '')).filter(Boolean);
+  return parts.length < 2 ? text : `<ul class="note-list">${parts.map(s => `<li>${s}</li>`).join('')}</ul>`;
+}
+
+let currentDataSoc = [...RAW_SOC];
+let sortColSoc = 0, sortDirSoc = 'asc';
+
+function updateKPISoc(data) {
+  const counts = {"도로":0,"교량":0,"철도":0,"관공서":0,"공공시설":0};
+  data.forEach(r => { if (counts[r[2]]!==undefined) counts[r[2]]++; });
+  document.getElementById('kpi-road-soc').textContent   = counts['도로'];
+  document.getElementById('kpi-bridge-soc').textContent = counts['교량'];
+  document.getElementById('kpi-rail-soc').textContent   = counts['철도'];
+  document.getElementById('kpi-gov-soc').textContent    = counts['관공서'];
+  document.getElementById('kpi-pub-soc').textContent    = counts['공공시설'];
+  document.getElementById('kpi-total-soc').textContent  = data.length;
+}
+
+function renderSoc(data) {
+  const tbody = document.getElementById('tbody-soc');
+  tbody.innerHTML = '';
+  document.getElementById('result-num-soc').textContent = data.length;
+  const hasNew = data.some(r=>r[15]);
+  document.getElementById('new-note-soc').style.display = hasNew ? '' : 'none';
+
+  const remTotal = data.reduce((s,r)=> s + (estRemiconSoc(r) || 0), 0);
+  document.getElementById('remicon-sum-soc').textContent = fmtRemiconTotalSoc(remTotal);
+
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="14">
+      <div class="empty-state">
+        <div class="icon">🔍</div>
+        <p>조건에 맞는 사업이 없습니다.</p>
+      </div>
+    </td></tr>`;
+    updateKPISoc([]);
+    return;
+  }
+
+  data.forEach((r, idx) => {
+    const tr = document.createElement('tr');
+    if (r[15]) tr.className = 'row-new';
+    tr.style.cursor = 'pointer';
+    tr.onclick = () => openDetailSoc(r);
+
+    const cc = catClassSoc[r[2]] || '';
+    const rc = regionClass[r[3]] || '';
+    const sc = statusClass[r[13]] || '';
+    const rem = estRemiconSoc(r);
+    const remCell = rem == null
+      ? '<span style="color:var(--ink-faint)">산출곤란</span>'
+      : rem.toLocaleString();
+    const cost = r[12] != null ? r[12].toLocaleString() : '미확인';
+    const newMark = r[15] ? ' <span style="color:var(--pink);font-size:10px;">🆕</span>' : '';
+
+    tr.innerHTML = `
+      <td class="td-no">${idx+1}</td>
+      <td class="td-name">${esc(r[1])}${newMark}${qChip(r, 'S')}</td>
+      <td class="td-center"><span class="cat-badge ${cc}">${r[2]}</span></td>
+      <td class="td-center"><span class="badge ${rc}">${r[3]}</span></td>
+      <td>${r[4]}</td>
+      <td>${r[5]}</td>
+      <td class="td-builder" title="${r[6]}"><div class="clamp3">${r[6]}</div></td>
+      <td class="td-center">${r[7]}</td>
+      <td class="td-center">${r[8]}</td>
+      <td class="td-num td-scale" title="${r[11] || ''}">${scaleCellSoc(r)}</td>
+      <td class="td-num">${cost}</td>
+      <td class="td-num">${remCell}</td>
+      <td class="td-center"><span class="status ${sc}">${r[13]}</span></td>
+      <td class="td-note">${noteListSoc(r[14])}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  updateKPISoc(data);
+}
+
+function applyFilterSoc() {
+  const region = document.getElementById('f-region-soc').value;
+  const cat    = document.getElementById('f-cat-soc').value;
+  const status = document.getElementById('f-status-soc').value;
+  const kw     = document.getElementById('f-search-soc').value.trim().toLowerCase();
+
+  currentDataSoc = RAW_SOC.filter(r => {
+    if (region && r[3] !== region) return false;
+    if (cat    && r[2] !== cat)    return false;
+    if (status && r[13]!== status) return false;
+    if (kw && !`${r[1]} ${r[5]} ${r[6]} ${r[4]}`.toLowerCase().includes(kw)) return false;
+    return true;
+  });
+  sortDataSoc();
+  renderSoc(currentDataSoc);
+}
+
+function resetFilterSoc() {
+  ['f-region-soc','f-cat-soc','f-status-soc'].forEach(id=>{ document.getElementById(id).value=''; });
+  document.getElementById('f-search-soc').value='';
+  currentDataSoc = [...RAW_SOC];
+  sortColSoc=0; sortDirSoc='asc';
+  document.querySelectorAll('#main-table-soc thead th').forEach(th=>{ th.classList.remove('sorted-asc','sorted-desc'); });
+  document.querySelector('#main-table-soc thead th[data-col="0"]').classList.add('sorted-asc');
+  renderSoc(currentDataSoc);
+}
+
+function sortTableSoc(col) {
+  if (sortColSoc===col) sortDirSoc = sortDirSoc==='asc'?'desc':'asc';
+  else { sortColSoc=col; sortDirSoc='asc'; }
+  document.querySelectorAll('#main-table-soc thead th').forEach(th=>{ th.classList.remove('sorted-asc','sorted-desc'); });
+  const th = document.querySelector(`#main-table-soc thead th[data-col="${col}"]`);
+  if (th) th.classList.add(sortDirSoc==='asc'?'sorted-asc':'sorted-desc');
+  sortDataSoc();
+  renderSoc(currentDataSoc);
+}
+
+function sortDataSoc() {
+  currentDataSoc.sort((a,b)=>{
+    let va, vb;
+    if (sortColSoc === 16) { va = estRemiconSoc(a); vb = estRemiconSoc(b); }
+    else { va = a[sortColSoc]; vb = b[sortColSoc]; }
+    if (va==null) va = sortDirSoc==='asc'?Infinity:-Infinity;
+    if (vb==null) vb = sortDirSoc==='asc'?Infinity:-Infinity;
+    if (typeof va==='string') return sortDirSoc==='asc'?va.localeCompare(vb,'ko'):vb.localeCompare(va,'ko');
+    return sortDirSoc==='asc'?va-vb:vb-va;
+  });
+}
+
+function openDetailSoc(r) {
+  document.getElementById('d-name-soc').textContent = r[1];
+  const rem = estRemiconSoc(r);
+  const rows = [
+    ['카테고리',    r[2]],
+    ['광역시도',    r[3]],
+    ['시·군·구',   r[4]],
+    ['발주처',      r[5]],
+    ['시공사',      r[6]],
+    ['착공(예정)',  r[7]],
+    ['준공(예정)',  r[8]],
+    ['규모',        fmtScaleSoc(r)],
+    ['총사업비',    r[12]!=null ? r[12].toLocaleString()+'억원' : '미확인'],
+    ['착공 상태',   r[13]],
+    ['레미콘 추정', rem!=null ? '약 '+rem.toLocaleString()+' ㎥' : '산출곤란(도로·교량·철도)'],
+    ['신규 추가',   r[15]?'🆕 신규 추가 사업':'기존 사업'],
+  ];
+  document.getElementById('d-body-soc').innerHTML = `
+    ${rows.map(([k,v])=>`
+      <div class="detail-row">
+        <div class="detail-key">${k}</div>
+        <div class="detail-val">${v}</div>
+      </div>`).join('')}
+    <div class="detail-note">${r[14]}</div>
+    <div class="detail-note" style="margin-top:10px;font-size:11px;line-height:1.55;">
+      ※ 레미콘 추정은 연면적(㎡) 기반 건물류(관공서·공공시설)에 한해 <b>연면적 × ${REMICON_PER_M2}㎥/㎡</b>(공공건축물 개략치)로 자동 산출한 추정치입니다. 도로·교량·철도는 구조형식별(터널 라이닝, 교량 상·하부구조, 토공 비중 등) 편차가 매우 커서 신뢰할 만한 단위계수를 확보하지 못해 표시하지 않습니다.
+    </div>
+  `;
+  document.getElementById('detail-overlay-soc').classList.add('open');
+}
+
+function closeDetailSoc(e) {
+  if (e.target===document.getElementById('detail-overlay-soc')) closeDetailPanelSoc();
+}
+function closeDetailPanelSoc() {
+  document.getElementById('detail-overlay-soc').classList.remove('open');
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDetailPanelSoc(); });
+
+// ── SOC EXCEL 다운로드 ──
+async function exportExcelSoc() {
+  if (typeof ExcelJS === 'undefined') {
+    alert('엑셀 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해주세요.');
+    return;
+  }
+  const hdr = ['No','사업명','카테고리','광역','시·군·구','발주처','시공사','착공(예정)','준공(예정)','규모','총사업비(억원)','레미콘 추정(㎥)','착공 상태','비고'];
+  const colWidths = [5, 38, 10, 8, 16, 20, 26, 16, 12, 22, 14, 15, 12, 46];
+
+  const wb = new ExcelJS.Workbook();
+  wb.creator = '한라시멘트 마케팅팀';
+  wb.created = new Date();
+  const ws = wb.addWorksheet('SOC·공공시설', { views: [{ state: 'frozen', ySplit: 1 }] });
+  ws.columns = colWidths.map((w, i) => ({ width: w, key: 'c' + i }));
+
+  ws.addRow(hdr);
+  currentDataSoc.forEach((r, idx) => {
+    const rem = estRemiconSoc(r);
+    ws.addRow([
+      idx + 1, r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8],
+      fmtScaleSoc(r),
+      r[12] != null ? r[12] : '미확인',
+      rem != null ? rem : '산출곤란',
+      r[13], r[14]
+    ]);
+  });
+
+  const headerRow = ws.getRow(1);
+  headerRow.height = 22;
+  headerRow.eachCell(cell => {
+    cell.font = { name: '맑은 고딕', size: 10.5, bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF24282C' } };
+    cell.alignment = { horizontal: 'center', vertical: 'middle' };
+    cell.border = {
+      top: { style: 'thin', color: { argb: 'FF24282C' } }, bottom: { style: 'thin', color: { argb: 'FF24282C' } },
+      left: { style: 'thin', color: { argb: 'FF24282C' } }, right: { style: 'thin', color: { argb: 'FF24282C' } }
+    };
+  });
+
+  const statusFillSoc = { '공사중':'FFD1FAE5','착공임박':'FFFEF3C7','착공예정':'FFDBEAFE','인허가진행':'FFFFEDD5','중기예정':'FFEDE9FE' };
+  const statusFontSoc = { '공사중':'FF166534','착공임박':'FFB45309','착공예정':'FF1D4ED8','인허가진행':'FF92400E','중기예정':'FF6D28D9' };
+
+  for (let r = 2; r <= ws.rowCount; r++) {
+    const row = ws.getRow(r);
+    row.height = 20;
+    const rec = currentDataSoc[r - 2];
+    row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+      cell.font = { name: '맑은 고딕', size: 10 };
+      cell.alignment = { vertical: 'middle', wrapText: colNumber === 14 };
+      cell.border = {
+        top: { style: 'hair', color: { argb: 'FFDDE3EC' } }, bottom: { style: 'hair', color: { argb: 'FFDDE3EC' } },
+        left: { style: 'hair', color: { argb: 'FFDDE3EC' } }, right: { style: 'hair', color: { argb: 'FFDDE3EC' } }
+      };
+      if (colNumber === 1 || colNumber === 3 || colNumber === 4 || colNumber === 8 || colNumber === 9) {
+        cell.alignment.horizontal = 'center';
+      }
+      if (colNumber === 10 || colNumber === 11 || colNumber === 12) {
+        cell.alignment.horizontal = 'right';
+        if (typeof cell.value === 'number') cell.numFmt = '#,##0';
+      }
+      if (colNumber === 13 && rec) {
+        const fill = statusFillSoc[rec[13]], font = statusFontSoc[rec[13]];
+        if (fill) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fill } };
+        if (font) cell.font = { name: '맑은 고딕', size: 10, bold: true, color: { argb: font } };
+        cell.alignment.horizontal = 'center';
+      }
+      if (rec && rec[15] && colNumber !== 13) {
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF0F5' } };
+      }
+    });
+  }
+
+  const buf = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `전국SOC공공시설착공현황_${new Date().toISOString().slice(0,10)}.xlsx`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+document.getElementById('f-search-soc').addEventListener('input', ()=>{ applyFilterSoc(); });
+['f-region-soc','f-cat-soc','f-status-soc'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', applyFilterSoc);
+});
+
+// ── 탭 전환 ──
+function showTab(name) {
+  document.getElementById('panel-apt').style.display = name==='apt' ? '' : 'none';
+  document.getElementById('panel-soc').style.display = name==='soc' ? '' : 'none';
+  document.getElementById('tabbtn-apt').classList.toggle('active', name==='apt');
+  document.getElementById('tabbtn-soc').classList.toggle('active', name==='soc');
+  if (name==='soc') location.hash = 'soc';
+  else if (location.hash) history.replaceState(null,'',location.pathname+location.search);
+}
+if (location.hash === '#soc') showTab('soc');
+
+// ── SOC 초기화 ──
+currentDataSoc = [...RAW_SOC];
+renderSoc(currentDataSoc);
+</script>
+<div class="biz-info" style="margin:28px auto 0;padding:14px 16px 24px;max-width:960px;text-align:center;font-size:11.5px;line-height:1.7;color:#8898AA;word-break:keep-all">한라시멘트주식회사 · 대표자 임경태, 황석용(각자대표) · 사업자등록번호 226-81-22191<br>본점·사업장: 강원특별자치도 강릉시 옥계면 산계길 225</div>
+</body>
+</html>

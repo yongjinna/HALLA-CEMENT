@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>날씨 조회 · 마케팅팀</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --ink:#0F1B2D; --ink-muted:#4A5568; --ink-faint:#8898AA;
+    --surface:#F7F9FC; --card:#FFFFFF; --border:#DDE3EC; --border-strong:#B8C4D6;
+    --navy:#24282C; --navy-light:#3A4046; --teal:#00875A;
+    --grid:#E7ECF3;
+    --s-max:#eb6834;   /* 기온(최고) — 차트 1번 색 */
+    --s-min:#2a78d6;   /* 최저 */
+    --s-rain:#1baf7a;  /* 강수량 */
+    --warn:#B42318; --warn-bg:#FEF3F2; --cold:#175CD3; --cold-bg:#EFF8FF;
+  }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Pretendard Variable','Pretendard','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif; background:var(--surface);
+         color:var(--ink); font-size:14px; line-height:1.5; min-height:100vh; }
+  .site-header { background:var(--navy); padding:0 24px; display:flex; align-items:center; justify-content:space-between;
+                 gap:12px; height:56px; position:sticky; top:0; z-index:100; border-bottom:2px solid var(--teal); }
+  .site-title { color:#fff; font-size:16px; font-weight:700; letter-spacing:-0.3px; }
+  .site-sub { color:#B9C0C7; font-size:12px; margin-top:1px; }
+  .back { flex-shrink:0; color:#B9C0C7; font-size:12px; text-decoration:none; border:1px solid rgba(185,192,199,.45);
+          border-radius:20px; padding:5px 12px; white-space:nowrap; }
+  .main { padding:20px 24px 48px; max-width:1320px; margin:0 auto; }
+
+  .picker { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:flex-end; background:var(--card); border:1px solid var(--border);
+            border-radius:10px; padding:12px 16px; margin-bottom:16px; }
+  .picker label { display:flex; flex-direction:column; gap:3px; font-size:11px; color:var(--ink-faint); }
+  .picker select { border:1px solid var(--border-strong); border-radius:8px; padding:7px 10px; font-size:14px; font-family:inherit;
+                   color:var(--ink); background:#fff; min-width:150px; }
+  .picker .pick-note { font-size:12px; color:var(--ink-muted); padding-bottom:8px; }
+  .picker .pick-note b { color:var(--ink); }
+
+  .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+  .card h2 { font-size:15px; font-weight:700; margin-bottom:2px; }
+  .card .desc { font-size:12px; color:var(--ink-faint); margin-bottom:12px; }
+  .card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:2px; }
+  .empty { color:var(--ink-faint); font-size:13px; padding:12px 0; }
+
+  /* 지금 날씨 + 4일 요약 */
+  .now-wrap { display:grid; grid-template-columns:minmax(220px,300px) 1fr; gap:16px; align-items:stretch; }
+  .now { border:1px solid var(--border); border-radius:10px; padding:14px 16px; background:var(--surface); }
+  .now-t { font-size:40px; font-weight:700; line-height:1.1; letter-spacing:-1px; }
+  .now-t span { font-size:28px; margin-right:6px; }
+  .now-meta { margin-top:8px; display:grid; grid-template-columns:repeat(2,auto); justify-content:start; gap:2px 16px;
+              font-size:13px; color:var(--ink-muted); }
+  .now-meta b { color:var(--ink); font-weight:600; }
+  .now-time { margin-top:8px; font-size:11px; color:var(--ink-faint); }
+  .days { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .day { border:1px solid var(--border); border-radius:10px; padding:10px 8px; text-align:center; }
+  .day-l { font-size:12px; color:var(--ink-muted); }
+  .day-i { font-size:26px; line-height:1.3; }
+  .day-wx { font-size:12px; color:var(--ink-muted); }
+  .day-t { font-size:14px; font-weight:600; margin-top:2px; }
+  .day-t .mn { color:var(--cold); } .day-t .mx { color:#C4320A; }
+  .day-p { font-size:12px; color:var(--ink-faint); }
+
+  /* 시간대별 예보(차트와 표가 함께 가로로 넘어감) */
+  .scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--border); border-radius:8px; position:relative; }
+  .hgrid { display:grid; grid-auto-flow:column; grid-auto-columns:56px; }
+  .hcol { text-align:center; font-size:12px; border-left:1px solid var(--grid); }
+  .hcol.newday { border-left:2px solid var(--border-strong); }
+  .hcol > div { height:26px; line-height:26px; white-space:nowrap; }
+  .hcol .hd { font-size:11px; color:var(--ink-faint); height:20px; line-height:20px; }
+  .hcol .hh { font-weight:600; }
+  .hcol .hi { font-size:18px; }
+  .hcol .ht { font-weight:700; }
+  .hcol .hp.wet { color:var(--cold); font-weight:600; }
+  .hcol .hp, .hcol .hr, .hcol .hw, .hcol .hs { color:var(--ink-muted); }
+  .hlabels { position:sticky; left:0; z-index:2; flex:0 0 72px; background:var(--card); border-right:1px solid var(--border);
+             font-size:11px; color:var(--ink-faint); text-align:left; padding-left:8px; white-space:nowrap; }
+  .hlabels > div { height:26px; line-height:26px; }
+  .hchart { display:block; }
+  .tip { position:absolute; pointer-events:none; background:#fff; border:1px solid var(--border-strong); border-radius:8px;
+         box-shadow:0 4px 14px rgba(15,27,45,.12); padding:8px 10px; font-size:12px; line-height:1.55; z-index:5;
+         white-space:nowrap; display:none; }
+  .tip b { font-size:13px; }
+
+  /* 지난 날씨 */
+  .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+  .seg { display:inline-flex; border:1px solid var(--border-strong); border-radius:8px; overflow:hidden; }
+  .seg button { border:0; background:var(--card); padding:7px 14px; font-size:13px; cursor:pointer; font-family:inherit; color:var(--ink-muted); }
+  .seg button[aria-pressed="true"] { background:var(--navy); color:#fff; }
+  .controls input { border:1px solid var(--border-strong); border-radius:8px; padding:6px 10px; font-size:13px; font-family:inherit; color:var(--ink); }
+  .btn { border:1px solid var(--border-strong); background:var(--card); border-radius:8px; padding:6px 12px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .range-note { font-size:12px; color:var(--ink-faint); }
+  .range-pick { display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:13px; color:var(--ink-muted); }
+  .range-pick[hidden] { display:none; }
+  .presets { display:inline-flex; gap:4px; flex-wrap:wrap; }
+  .btn.sm { padding:4px 9px; font-size:12px; }
+  .btn.xl { background:#1D6F42; border-color:#1D6F42; color:#fff; }          /* 엑셀 초록 */
+  .btn.xl:disabled { background:var(--card); border-color:var(--border); color:var(--ink-faint); cursor:default; }
+  .sum { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .sum div { border:1px solid var(--border); border-radius:8px; padding:8px 12px; background:var(--surface); min-width:104px; }
+  .sum small { display:block; font-size:11px; color:var(--ink-faint); }
+  .sum b { font-size:16px; }
+  .legend { display:flex; gap:14px; font-size:12px; color:var(--ink-muted); margin:4px 0 6px; }
+  .legend i { display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:middle; margin-right:5px; }
+  .chart-box { position:relative; }
+  table.tbl { width:100%; border-collapse:collapse; font-size:13px; }
+  .tbl-wrap { overflow-x:auto; margin-top:12px; border:1px solid var(--border); border-radius:8px; }
+  .tbl th { background:#F1F4F9; color:var(--ink-muted); font-weight:600; font-size:12px; padding:7px 8px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--border); }
+  .tbl td { padding:6px 8px; text-align:right; border-bottom:1px solid var(--grid); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .tbl th:first-child, .tbl td:first-child { text-align:left; }
+  .tbl tr.click { cursor:pointer; } .tbl tr.click:hover td { background:#F7F9FC; }
+  .tag { display:inline-block; font-size:11px; border-radius:10px; padding:0 7px; margin-left:4px; }
+  .tag.cold { color:var(--cold); background:var(--cold-bg); }
+  .tag.rain { color:var(--warn); background:var(--warn-bg); }
+  .src { color:var(--ink-faint); font-size:11px; }
+  .foot { font-size:11px; color:var(--ink-faint); line-height:1.7; margin-top:8px; }
+
+  @media (max-width:760px) {
+    .site-header { padding:0 16px; } .main { padding:16px 16px 40px; }
+    .now-wrap { grid-template-columns:1fr; }
+    .days { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+    .day { padding:8px 2px; } .day-i { font-size:22px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div style="display:flex;align-items:center;gap:14px;">
+    <a class="back" href="../">← 마케팅팀</a>
+    <div>
+      <div class="site-title">날씨 조회</div>
+      <div class="site-sub">전국 시·군·구 · 시간대별 예보 · 지난 날씨</div>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="picker" id="picker">
+    <label>시·도<select id="s-sido" aria-label="시·도"></select></label>
+    <label>시·군·구<select id="s-si" aria-label="시·군·구"></select></label>
+    <label id="l-gu" hidden>구<select id="s-gu" aria-label="구"></select></label>
+    <span class="pick-note" id="pick-note"></span>
+  </div>
+
+  <section class="card">
+    <h2 id="now-title">지금 날씨</h2>
+    <div class="desc" id="now-desc">기상청 초단기실황(정시 관측)과 단기예보</div>
+    <div class="now-wrap">
+      <div class="now" id="now"><div class="empty">관측 자료를 불러오는 중…</div></div>
+      <div class="days" id="days"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>시간대별 예보</h2><button class="btn xl" id="fc-xlsx" disabled title="이 지역 시간대별 예보를 엑셀 파일로 받기">⬇ 엑셀 다운로드</button></div>
+    <div class="desc" id="fc-desc">기온·하늘·강수확률·강수량·습도·풍속(차트 선택 시 상세)</div>
+    <div id="hourly"><div class="empty">예보를 불러오는 중…</div></div>
+  </section>
+
+  <section class="card">
+    <h2>지난 날씨 조회</h2>
+    <div class="desc" id="hist-desc">일·월·기간 단위 과거 기상 기록</div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="조회 방식">
+        <button id="m-day" aria-pressed="false">하루 보기</button>
+        <button id="m-month" aria-pressed="true">한 달 보기</button>
+        <button id="m-range" aria-pressed="false">기간 보기</button>
+      </div>
+      <input type="date" id="q-day" aria-label="날짜" hidden>
+      <input type="month" id="q-month" aria-label="달">
+      <span class="range-pick" id="q-range" hidden><input type="month" id="q-from" aria-label="시작 달"> ~ <input type="month" id="q-to" aria-label="끝 달">
+        <span class="presets"><button class="btn sm" data-p="12">최근 12개월</button><button class="btn sm" data-p="this">올해</button><button class="btn sm" data-p="last">작년</button><button class="btn sm" data-p="all">전체</button></span></span>
+      <button class="btn" id="q-prev" aria-label="이전">◀</button>
+      <button class="btn" id="q-next" aria-label="다음">▶</button>
+      <button class="btn xl" id="q-xlsx" disabled title="지금 보고 있는 지난 날씨를 엑셀 파일로 받기">⬇ 엑셀 다운로드</button>
+      <span class="range-note" id="range-note"></span>
+    </div>
+    <div id="hist"><div class="empty">불러오는 중…</div></div>
+    <div class="foot" id="hist-foot"></div>
+  </section>
+</main>
+
+<script>
+/* ═══ 자료 ═══════════════════════════════════════════════════════════════
+   ./data/regions.json              전국 시·도/시·군·구/구 — 행정구역코드·예보 격자·가까운 ASOS 지점(weather/tools/build_regions.py)
+   ./data/fc/{시도코드}.json         시간대별 예보·오늘~글피 요약(기상청 단기예보, 격자별)
+   ./data/obs/{YYYY-MM}/{시도코드}.json 매시간 관측(기상청 초단기실황, 격자별)
+   ./data/daily/{지점번호}.json      지난 날씨 일자료(기상청 종관기상관측 ASOS, 2021-01-01~)
+   모두 .github/scripts/update_weather.py가 GitHub Actions에서 자동 갱신 */
+const BUCKET = Math.floor(Date.now() / 600000);       // 10분마다 새 주소(옛 파일 캐시 방지)
+const cache = {};
+function getJSON(path) {
+  if (!(path in cache)) cache[path] = fetch(`${path}?t=${BUCKET}`, { cache: 'no-cache' })
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+  return cache[path];
+}
+
+const DOW = '일월화수목금토';
+const OBS_START = '2026-11-17';       // 전국 시간별 관측(초단기실황)을 쌓기 시작한 날
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fmt = (v, u = '', dp = 1) => v == null ? '–' : `${Number(v).toFixed(dp).replace(/\.0$/, '')}${u}`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function skyIcon(sky, pty, hour) {
+  const p = { 1: ['🌧️', '비'], 2: ['🌨️', '비/눈'], 3: ['❄️', '눈'], 4: ['🌦️', '소나기'], 5: ['🌧️', '빗방울'], 6: ['🌨️', '빗방울·눈날림'], 7: ['❄️', '눈날림'] }[pty];
+  if (p) return p;
+  const night = hour != null && (hour >= 19 || hour < 6);
+  return { 1: [night ? '🌙' : '☀️', '맑음'], 3: [night ? '☁️' : '⛅', '구름많음'], 4: ['☁️', '흐림'] }[sky] || ['', ''];
+}
+function windDir(deg) {
+  if (deg == null) return '';
+  return ['북', '북북동', '북동', '동북동', '동', '동남동', '남동', '남남동', '남', '남남서', '남서', '서남서', '서', '서북서', '북서', '북북서'][Math.round(deg / 22.5) % 16] + '풍';
+}
+const svgEl = (tag, attrs, text) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(' ')}>${text || ''}</${tag}>`;
+
+/* ═══ 지역 선택(시·도 → 시·군·구 → 구) ═════════════════════════════════════ */
+let REG = null, office = null;          // office = 고른 지역의 행정구역코드
+const sSido = document.getElementById('s-sido'), sSi = document.getElementById('s-si'), sGu = document.getElementById('s-gu'), lGu = document.getElementById('l-gu');
+const R = () => REG.byCode[office];     // {code, sido, si, gu, nx, ny, stn, km, g:'nx,ny', sd:'시도코드'}
+const city = () => { const r = R(); return r.si ? `${r.sido} ${r.si}${r.gu ? ' ' + r.gu : ''}` : `${r.sido}(대표 지점)`; };
+const shortName = () => { const r = R(); return r.gu ? `${r.si} ${r.gu}` : r.si || r.sido; };
+async function initRegions() {
+  const d = await getJSON('./data/regions.json');
+  if (!d) { document.getElementById('pick-note').textContent = '지역 목록을 불러오지 못했습니다.'; return false; }
+  const list = d.regions.map(([code, sido, si, gu, nx, ny, lon, lat, stn, km]) => ({ code, sido, si, gu, nx, ny, stn, km, g: `${nx},${ny}`, sd: code.slice(0, 2) }));
+  REG = { list, byCode: Object.fromEntries(list.map(r => [r.code, r])), sidos: d.sidos, stations: d.stations };
+  sSido.innerHTML = REG.sidos.map(sd => `<option>${esc(sd)}</option>`).join('');
+  sSido.onchange = () => pick(firstOf(sSido.value));
+  sSi.onchange = () => { const v = sSi.value; pick(v === '' ? repOf(sSido.value).code : (list.find(r => r.sido === sSido.value && r.si === v) || {}).code); };
+  sGu.onchange = () => pick(sGu.value);
+  return true;
+}
+const repOf = sido => REG.list.find(r => r.sido === sido && !r.si);
+const firstOf = sido => (repOf(sido) || REG.list.find(r => r.sido === sido)).code;
+function fillSelects() {
+  const r = R(), inSido = REG.list.filter(x => x.sido === r.sido && x.si);
+  sSido.value = r.sido;
+  const sis = [...new Set(inSido.map(x => x.si))];
+  sSi.innerHTML = (repOf(r.sido) ? `<option value="">시·도 대표 지점</option>` : '') + sis.map(si => `<option value="${esc(si)}">${esc(si)}</option>`).join('');
+  sSi.value = r.si;
+  const gus = inSido.filter(x => x.si === r.si && x.gu);
+  lGu.hidden = !gus.length;
+  sGu.innerHTML = gus.map(x => `<option value="${x.code}">${esc(x.gu)}</option>`).join('');
+  if (gus.length) sGu.value = r.code;
+  document.getElementById('pick-note').innerHTML = `<b>${esc(city())}</b> · 예보 격자 ${r.nx},${r.ny} · 지난 날씨는 ${esc(REG.stations[r.stn] || r.stn)} 관측소(${r.km ? `약 ${r.km}km` : '같은 지역'})`;
+}
+function pick(code) {
+  if (!code || !REG.byCode[code]) return;
+  office = code;
+  try { localStorage.setItem('wx-code', code); } catch (e) { }
+  if (location.hash.slice(1) !== code) history.replaceState(null, '', '#' + code);
+  fillSelects();
+  renderNow(); renderHourly(); renderHist();
+}
+window.addEventListener('hashchange', () => { const c = location.hash.slice(1); if (c && c !== office) pick(c); });
+function fcOf(r) { return getJSON(`./data/fc/${r.sd}.json`).then(d => d && d.grids ? d.grids[r.g] || null : null); }
+function obsMonth(r, ym) { return getJSON(`./data/obs/${ym}/${r.sd}.json`).then(d => d && d.grids ? d.grids[r.g] || {} : {}); }
+function dailyStn(r) { return getJSON(`./data/daily/${r.stn}.json`).then(d => d && d.days ? d.days : {}); }
+const baseText = b => b ? `${+b.slice(4, 6)}/${+b.slice(6, 8)} ${b.slice(8, 10)}:${b.slice(10, 12)} 발표` : '';
+
+/* ═══ 지금 날씨 + 4일 요약 ═══════════════════════════════════════════════ */
+async function latestObs() {
+  const now = new Date(), months = [ymd(now).slice(0, 7)];
+  const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1); months.push(ymd(prev).slice(0, 7));
+  for (const ym of months) {
+    const rows = await obsMonth(R(), ym);
+    const k = Object.keys(rows).sort().pop(); if (k) return [k, rows[k]];
+  }
+  return null;
+}
+async function renderNow() {
+  const o = office;
+  document.getElementById('now-title').textContent = `지금 날씨 · ${shortName()}`;
+  const [obs, fc] = await Promise.all([latestObs(), fcOf(R())]);
+  if (o !== office) return;
+  const box = document.getElementById('now');
+  if (obs) {
+    const [k, [t, rn, reh, wsd, pty, vec]] = obs;
+    const h = +k.slice(8, 10);
+    const f = fc && (fc.h || []).find(r => r[0] >= k && +r[0] - +k <= 3);   // 가까운 시각 예보의 하늘상태(관측엔 하늘상태가 없음)
+    const [ic, wx] = skyIcon(f ? f[2] : null, pty, h);
+    box.innerHTML = `<div class="now-t"><span>${ic}</span>${fmt(t, '°')}</div>
+      <div class="now-meta">${wx ? `<span>날씨 <b>${wx}</b></span>` : ''}<span>습도 <b>${fmt(reh, '%', 0)}</b></span>
+      <span>바람 <b>${windDir(vec)} ${fmt(wsd, 'm/s')}</b></span><span>1시간 강수 <b>${rn ? fmt(rn, 'mm') : '없음'}</b></span></div>
+      <div class="now-time">${+k.slice(4, 6)}/${+k.slice(6, 8)} ${pad(h)}시 관측 · 기상청 초단기실황${f && f[2] && !pty ? ' · 하늘상태는 단기예보' : ''}</div>`;
+  } else {
+    box.innerHTML = '<div class="empty">관측 자료 없음(자동 갱신 후 표시)</div>';
+  }
+  const daysBox = document.getElementById('days');
+  // 오늘~글피 요약(예보) — 오늘 최저는 이미 지난 새벽 관측과 비교해 낮은 값
+  const todayKey = ymd(new Date()).replace(/-/g, ''), obsToday = obs ? Object.entries(await obsMonth(R(), ymd(new Date()).slice(0, 7))).filter(([k]) => k.startsWith(todayKey)).map(([, v]) => v[0]).filter(v => v != null) : [];
+  if (o !== office) return;
+  const days = (fc && fc.d || []).slice(0, 4);
+  daysBox.innerHTML = days.length ? days.map(([date, tmin, tmax, pop, wx, icon], i) => {
+      const dt = new Date(date), lab = ['오늘', '내일', '모레', '글피'][Math.round((dt - new Date(ymd(new Date()))) / 864e5)] || `${dt.getMonth() + 1}/${dt.getDate()}`;
+      if (i === 0 && obsToday.length) { tmin = tmin == null ? Math.min(...obsToday) : Math.min(tmin, ...obsToday); tmax = tmax == null ? Math.max(...obsToday) : Math.max(tmax, ...obsToday); }
+      return `<div class="day" title="${date}"><div class="day-l">${lab} (${DOW[dt.getDay()]})</div><div class="day-i">${icon}</div><div class="day-wx">${wx}</div>
+      <div class="day-t"><span class="mx">${fmt(tmax, '°', 0)}</span> / <span class="mn">${fmt(tmin, '°', 0)}</span></div>
+      <div class="day-p">☂ ${pop == null ? '–' : pop + '%'}</div></div>`; }).join('')
+    : '<div class="empty">예보 요약 없음(자동 갱신 후 표시)</div>';
+  document.getElementById('now-desc').textContent = days.length ? `오늘~글피 최고/최저기온·강수확률: 기상청 단기예보 ${baseText(fc.b)} (오늘은 지난 관측 포함)` : '기상청 초단기실황(정시 관측)과 단기예보';
+}
+
+/* ═══ 시간대별 예보 ═════════════════════════════════════════════════════ */
+const COLW = 56, CH = 150, PADT = 26, PADB = 14;
+let fcExport = null;                     // 엑셀로 받을 시간대별 예보(지금 보고 있는 지역)
+async function renderHourly() {
+  const o = office, fc = await fcOf(R());
+  if (o !== office) return;
+  const box = document.getElementById('hourly');
+  const nowKey = (() => { const n = new Date(); return `${n.getFullYear()}${pad(n.getMonth() + 1)}${pad(n.getDate())}${pad(n.getHours())}`; })();
+  const rows = ((fc && fc.h) || []).filter(r => r[0] >= nowKey);
+  fcExport = rows.length ? { base: fc.b, rows, days: fc.d || [] } : null;
+  document.getElementById('fc-xlsx').disabled = !fcExport;
+  if (!rows.length) { box.innerHTML = '<div class="empty">시간대별 예보 없음(자동 갱신 후 표시)</div>'; return; }
+  document.getElementById('fc-desc').textContent = `기상청 단기예보 ${baseText(fc.b)} · ${shortName()}(격자 ${R().g}) · 차트 선택 시 상세`;
+  const temps = rows.map(r => r[1]).filter(v => v != null);
+  const lo = Math.floor(Math.min(...temps)) - 1, hi = Math.ceil(Math.max(...temps)) + 1;
+  const W = rows.length * COLW, y = v => PADT + (hi - v) / (hi - lo || 1) * (CH - PADT - PADB), x = i => i * COLW + COLW / 2;
+  // 날짜별 최고·최저에만 숫자 표시(점마다 숫자 넣지 않음)
+  const byDay = {};
+  rows.forEach((r, i) => { if (r[1] == null) return; const d = r[0].slice(0, 8); (byDay[d] = byDay[d] || []).push(i); });
+  const labelIdx = new Set();
+  Object.values(byDay).forEach(ix => { if (ix.length < 3) return;
+    labelIdx.add(ix.reduce((a, b) => rows[b][1] > rows[a][1] ? b : a)); labelIdx.add(ix.reduce((a, b) => rows[b][1] < rows[a][1] ? b : a)); });
+  let path = '';
+  rows.forEach((r, i) => { if (r[1] != null) path += `${path ? 'L' : 'M'}${x(i)},${y(r[1]).toFixed(1)}`; });
+  let svg = '';
+  for (let v = Math.ceil(lo / 5) * 5; v <= hi; v += 5)
+    svg += svgEl('line', { x1: 0, x2: W, y1: y(v).toFixed(1), y2: y(v).toFixed(1), stroke: v === 0 ? '#9AA9BF' : '#EEF2F7', 'stroke-width': v === 0 ? 1.2 : 1, 'stroke-dasharray': v === 0 ? '4 3' : '' });
+  rows.forEach((r, i) => { if (i && r[0].slice(0, 8) !== rows[i - 1][0].slice(0, 8)) svg += svgEl('line', { x1: i * COLW, x2: i * COLW, y1: 0, y2: CH, stroke: '#B8C4D6', 'stroke-width': 2 }); });
+  svg += svgEl('path', { d: path, fill: 'none', stroke: 'var(--s-max)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+  labelIdx.forEach(i => { const v = rows[i][1];
+    svg += svgEl('circle', { cx: x(i), cy: y(v).toFixed(1), r: 3.5, fill: 'var(--s-max)', stroke: '#fff', 'stroke-width': 2 });
+    svg += svgEl('text', { x: x(i), y: (y(v) - 9).toFixed(1), 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#0F1B2D' }, fmt(v, '°')); });
+  svg += svgEl('line', { id: 'h-cross', x1: 0, x2: 0, y1: 0, y2: CH, stroke: '#4A5568', 'stroke-width': 1, opacity: 0 });
+  svg += svgEl('circle', { id: 'h-dot', cx: 0, cy: 0, r: 5, fill: 'var(--s-max)', stroke: '#fff', 'stroke-width': 2, opacity: 0 });
+  svg += svgEl('rect', { id: 'h-hit', x: 0, y: 0, width: W, height: CH, fill: 'transparent' });
+
+  const cols = rows.map((r, i) => {
+    const h = +r[0].slice(8, 10), d = new Date(+r[0].slice(0, 4), +r[0].slice(4, 6) - 1, +r[0].slice(6, 8));
+    const newday = i && r[0].slice(0, 8) !== rows[i - 1][0].slice(0, 8);
+    const [ic, wx] = skyIcon(r[2], r[3], h);
+    return `<div class="hcol${newday ? ' newday' : ''}">
+      <div class="hd">${i === 0 || newday ? `${d.getMonth() + 1}/${d.getDate()}(${DOW[d.getDay()]})` : ''}</div>
+      <div class="hh">${pad(h)}시</div><div class="hi" title="${wx}">${ic}</div><div class="ht">${fmt(r[1], '°')}</div>
+      <div class="hp${r[4] >= 30 ? ' wet' : ''}">${r[4]}%</div><div class="hr">${r[8] ? '❄' + esc(r[8]) : r[5] ? esc(r[5].replace('mm', '')) : '–'}</div>
+      <div class="hs">${r[6]}%</div><div class="hw">${fmt(r[7])}</div></div>`;
+  }).join('');
+  box.innerHTML = `<div class="scroll" id="h-scroll"><div style="display:flex">
+      <div class="hlabels"><div style="height:${CH + 20}px"></div><div>시각</div><div>날씨</div><div>기온</div><div>강수확률</div><div>강수(mm)</div><div>습도</div><div>풍속(m/s)</div></div>
+      <div><svg class="hchart" width="${W}" height="${CH}" viewBox="0 0 ${W} ${CH}" role="img" aria-label="${city()} 시간대별 기온 예보">${svg}</svg>
+        <div class="hgrid" style="margin-top:-${CH}px;padding-top:${CH}px;pointer-events:none">${cols}</div></div>
+    </div><div class="tip" id="h-tip"></div></div>
+    <div class="foot">숫자: 일별 최고·최저 예보 · 점선: 0°C · 강수량: 기상청 표기(예: 1mm 미만) · ❄: 적설</div>`;
+  const hit = document.getElementById('h-hit'), tip = document.getElementById('h-tip'), scroll = document.getElementById('h-scroll');
+  const cross = document.getElementById('h-cross'), dot = document.getElementById('h-dot');
+  const show = ev => {
+    const rect = hit.getBoundingClientRect(), i = Math.max(0, Math.min(rows.length - 1, Math.floor((ev.clientX - rect.left) / COLW)));
+    const r = rows[i], h = +r[0].slice(8, 10), [ic, wx] = skyIcon(r[2], r[3], h);
+    cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('opacity', .35);
+    if (r[1] != null) { dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(r[1])); dot.setAttribute('opacity', 1); }
+    tip.innerHTML = `<b>${+r[0].slice(4, 6)}/${+r[0].slice(6, 8)} ${pad(h)}시</b><br>${ic} ${wx} · 기온 <b>${fmt(r[1], '°')}</b><br>
+      강수확률 ${r[4]}% · 강수 ${r[5] ? esc(r[5]) : '없음'}${r[8] ? ' · 적설 ' + esc(r[8]) : ''}<br>습도 ${r[6]}% · 풍속 ${fmt(r[7], 'm/s')}`;
+    tip.style.display = 'block';
+    const sr = scroll.getBoundingClientRect(), left = rect.left - sr.left + x(i) + 14;
+    tip.style.left = Math.min(left, sr.width - tip.offsetWidth - 8) + 'px'; tip.style.top = '8px';
+    if (left > sr.width - tip.offsetWidth - 8) tip.style.left = Math.max(72, rect.left - sr.left + x(i) - tip.offsetWidth - 14) + 'px';
+  };
+  hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show);
+  hit.addEventListener('pointerleave', () => { tip.style.display = 'none'; cross.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); });
+}
+
+/* ═══ 지난 날씨 ═════════════════════════════════════════════════════════ */
+let mode = 'month';
+const qDay = document.getElementById('q-day'), qMonth = document.getElementById('q-month');
+const today = new Date(), yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+qDay.value = ymd(yesterday); qDay.max = ymd(today); qDay.min = '2021-01-01';
+qMonth.value = ymd(today).slice(0, 7); qMonth.max = ymd(today).slice(0, 7); qMonth.min = '2021-01';
+const qFrom = document.getElementById('q-from'), qTo = document.getElementById('q-to'), qRange = document.getElementById('q-range');
+const MIN_M = '2021-01', MAX_M = ymd(today).slice(0, 7);
+const addM = (ym, k) => { const [y, m] = ym.split('-').map(Number); return ymd(new Date(y, m - 1 + k, 1)).slice(0, 7); };
+const clampM = ym => ym < MIN_M ? MIN_M : ym > MAX_M ? MAX_M : ym;
+const monthsBetween = (a, b) => { const out = []; for (let m = a; m <= b; m = addM(m, 1)) out.push(m); return out; };
+[qFrom, qTo].forEach(q => { q.min = MIN_M; q.max = MAX_M; });
+qTo.value = MAX_M; qFrom.value = addM(MAX_M, -11);
+document.getElementById('m-day').onclick = () => setMode('day');
+document.getElementById('m-month').onclick = () => setMode('month');
+document.getElementById('m-range').onclick = () => setMode('range');
+qDay.onchange = qMonth.onchange = () => renderHist();
+qFrom.onchange = qTo.onchange = () => {
+  qFrom.value = clampM(qFrom.value || MIN_M); qTo.value = clampM(qTo.value || MAX_M);
+  if (qFrom.value > qTo.value) [qFrom.value, qTo.value] = [qTo.value, qFrom.value];
+  renderHist();
+};
+qRange.querySelector('.presets').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const y = today.getFullYear(), p = b.dataset.p;
+  if (p === '12') { qTo.value = MAX_M; qFrom.value = addM(MAX_M, -11); }
+  else if (p === 'this') { qFrom.value = `${y}-01`; qTo.value = MAX_M; }
+  else if (p === 'last') { qFrom.value = `${y - 1}-01`; qTo.value = `${y - 1}-12`; }
+  else { qFrom.value = MIN_M; qTo.value = MAX_M; }
+  renderHist();
+});
+document.getElementById('q-prev').onclick = () => step(-1);
+document.getElementById('q-next').onclick = () => step(1);
+function setMode(m) {
+  mode = m;
+  document.getElementById('m-day').setAttribute('aria-pressed', m === 'day');
+  document.getElementById('m-month').setAttribute('aria-pressed', m === 'month');
+  document.getElementById('m-range').setAttribute('aria-pressed', m === 'range');
+  qDay.hidden = m !== 'day'; qMonth.hidden = m !== 'month'; qRange.hidden = m !== 'range';
+  renderHist();
+}
+function step(k) {
+  if (mode === 'day') { const d = new Date(qDay.value || ymd(yesterday)); d.setDate(d.getDate() + k); if (ymd(d) <= qDay.max && ymd(d) >= qDay.min) qDay.value = ymd(d); }
+  else if (mode === 'range') {        // 같은 길이만큼 앞뒤 기간으로
+    const n = monthsBetween(qFrom.value, qTo.value).length, f = addM(qFrom.value, k * n), t = addM(qTo.value, k * n);
+    if (t < MIN_M || f > MAX_M) return;
+    qFrom.value = clampM(f); qTo.value = clampM(t);
+  }
+  else { const [yy, mm] = (qMonth.value || ymd(today).slice(0, 7)).split('-').map(Number); const d = new Date(yy, mm - 1 + k, 1); const v = ymd(d).slice(0, 7); if (v <= qMonth.max && v >= qMonth.min) qMonth.value = v; }
+  renderHist();
+}
+async function dailyOf(date) {          // 공식 일자료(ASOS) [평균, 최저, 최고, 강수, 습도, 풍속, 적설]
+  return (await dailyStn(R()))[date] || null;
+}
+async function obsOf(date) {            // 그날 시간별 관측 {HH: [기온, 강수, 습도, 풍속, 강수형태, 풍향]}
+  const rows = await obsMonth(R(), date.slice(0, 7)), key = date.replace(/-/g, ''), out = {};
+  for (const k in rows) if (k.startsWith(key)) out[k.slice(8, 10)] = rows[k];
+  return out;
+}
+function obsSummary(hours) {            // 관측으로 하루 요약(ASOS 자료가 없을 때)
+  const v = Object.values(hours); if (!v.length) return null;
+  const t = v.map(r => r[0]).filter(x => x != null), rn = v.map(r => r[1] || 0), rh = v.map(r => r[2]).filter(x => x != null), ws = v.map(r => r[3]).filter(x => x != null);
+  const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+  return { avg: avg(t), min: t.length ? Math.min(...t) : null, max: t.length ? Math.max(...t) : null, rain: rn.reduce((s, x) => s + x, 0),
+           rh: avg(rh), ws: avg(ws), snow: null, n: v.length };
+}
+const fromDaily = r => r && { avg: r[0], min: r[1], max: r[2], rain: r[3], rh: r[4], ws: r[5], snow: r[6] };
+function tags(s) {
+  if (!s) return '';
+  return (s.min != null && s.min < 0 ? '<span class="tag cold">영하</span>' : '') + (s.rain != null && s.rain >= 5 ? '<span class="tag rain">비 5mm↑</span>' : '');
+}
+
+async function rangeNote() {
+  const keys = Object.keys(await dailyStn(R())).sort(), last = keys[keys.length - 1] || null, start = keys[0] || null;
+  return last ? `공식 일자료 ${start ? start + ' ' : ''}~ ${last} · 시간별 관측 ${OBS_START}부터`
+              : `시간별 관측 ${OBS_START}부터 쌓는 중 · 2021년부터의 공식 일자료(ASOS)는 준비 중`;
+}
+
+async function renderHist() {
+  const o = office, box = document.getElementById('hist');
+  setExport(null);
+  document.getElementById('range-note').textContent = await rangeNote();
+  if (o !== office) return;
+  document.getElementById('hist-foot').innerHTML =
+    `자료: 기상청 종관기상관측(ASOS) 일자료 — ${esc(REG.stations[R().stn] || R().stn)} 관측소(지점 ${R().stn}, ${esc(shortName())}에서 가장 가까운 관측소${R().km ? `, 약 ${R().km}km` : ''} · 공식 기록). 시간별 값과 ASOS가 없는 날은 기상청 초단기실황(${esc(shortName())} 격자 ${R().g}, 매시 정시) 집계 <span class="src">*</span>.
+     강수량 「–」: 강수 없음 또는 자료 없음 · 「영하」: 최저기온 0°C 미만 · 「비 5mm↑」: 일 강수량 5mm 이상(타설·양생 일정 참고)`;
+  if (mode === 'day') return renderDay(o, box);
+  if (mode === 'range') return renderRange(o, box);
+  return renderMonth(o, box);
+}
+
+async function renderDay(o, box) {
+  const date = qDay.value; if (!date) return;
+  const [dRow, hours] = await Promise.all([dailyOf(date), obsOf(date)]);
+  if (o !== office || date !== qDay.value || mode !== 'day') return;
+  const s = fromDaily(dRow) || obsSummary(hours), star = dRow ? '' : '<span class="src">*</span>';
+  const d = new Date(date), title = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일(${DOW[d.getDay()]}) · ${city()}`;
+  if (!s) { box.innerHTML = `<div class="empty">${title}: 이 날의 자료가 없습니다.</div>`; return; }
+  let html = `<div style="font-weight:600;margin-bottom:8px">${title} ${tags(s)}</div><div class="sum">
+    <div><small>최고기온${star}</small><b style="color:#C4320A">${fmt(s.max, '°')}</b></div>
+    <div><small>최저기온${star}</small><b style="color:var(--cold)">${fmt(s.min, '°')}</b></div>
+    <div><small>평균기온${star}</small><b>${fmt(s.avg, '°')}</b></div>
+    <div><small>강수량${star}</small><b>${s.rain ? fmt(s.rain, 'mm') : '–'}</b></div>
+    <div><small>평균습도${star}</small><b>${fmt(s.rh, '%', 0)}</b></div>
+    <div><small>평균풍속${star}</small><b>${fmt(s.ws, 'm/s')}</b></div>
+    ${s.snow ? `<div><small>최심적설</small><b>${fmt(s.snow, 'cm')}</b></div>` : ''}</div>`;
+  if (!dRow && s.n < 24) html += `<div class="range-note" style="margin-bottom:8px">* 관측 ${s.n}개 시각으로 계산한 값입니다(24시간이 다 모이지 않은 날).</div>`;
+  const hs = Object.keys(hours).sort();
+  html += hs.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>시각</th><th>기온</th><th>1시간 강수</th><th>습도</th><th>바람</th><th>강수형태</th></tr></thead><tbody>${
+    hs.map(h => { const [t, rn, rh, ws, pty, vec] = hours[h]; const p = skyIcon(null, pty, +h);
+      return `<tr><td>${h}시</td><td>${fmt(t, '°')}</td><td>${rn ? fmt(rn, 'mm') : '–'}</td><td>${fmt(rh, '%', 0)}</td><td>${windDir(vec)} ${fmt(ws, 'm/s')}</td><td>${p[1] || '–'}</td></tr>`; }).join('')
+  }</tbody></table></div>` : `<div class="range-note">시간별 관측 기록 없음(${OBS_START}부터 수집)</div>`;
+  box.innerHTML = html;
+  const src = dRow ? `기상청 종관기상관측(ASOS) 일자료 — ${stnLabel()}` : `기상청 초단기실황 집계(격자 ${R().g}, ${s.n}개 시각)`;
+  const dtTxt = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일(${DOW[d.getDay()]})`;
+  setExport(`${date}`, [
+    ...(hs.length ? [{ name: '시간별 관측', title: `${placeName()} · ${dtTxt} 시간별 날씨`, note: `자료: 기상청 초단기실황(예보 격자 ${R().g}, 매시 정시 관측) · 받은 시각 ${nowText()}`,
+      header: ['시각', '기온(°C)', '1시간 강수량(mm)', '습도(%)', '풍속(m/s)', '풍향', '강수형태'],
+      rows: hs.map(h => { const [t, rn, rh, ws, pty, vec] = hours[h]; return [`${h}시`, t, rn, rh, ws, windDir(vec), skyIcon(null, pty, +h)[1] || '']; }),
+      charts: [{ type: 'line', title: '시간별 기온(°C)', cat: 0, series: [{ col: 1, name: '기온', color: 'EB6834' }] }] }] : []),
+    { name: '하루 요약', title: `${placeName()} · ${dtTxt} 날씨 요약`, note: `자료: ${src} · 받은 시각 ${nowText()}`,
+      header: ['날짜', '최고기온(°C)', '최저기온(°C)', '평균기온(°C)', '강수량(mm)', '평균습도(%)', '평균풍속(m/s)', '최심적설(cm)'],
+      rows: [[dtTxt, s.max, s.min, s.avg, s.rain, s.rh, s.ws, s.snow]] },
+  ]);
+}
+
+async function renderMonth(o, box) {
+  const ym = qMonth.value; if (!ym) return;
+  const [yy, mm] = ym.split('-').map(Number), n = new Date(yy, mm, 0).getDate();
+  const [dRows, oRows] = await Promise.all([dailyStn(R()), obsMonth(R(), ym)]);
+  if (o !== office || ym !== qMonth.value || mode !== 'month') return;
+  const days = [];
+  for (let i = 1; i <= n; i++) {
+    const date = `${ym}-${pad(i)}`; if (date > ymd(today)) break;
+    let s = fromDaily(dRows[date]), est = false;
+    if (!s) { const key = date.replace(/-/g, ''), h = {}; for (const k in oRows) if (k.startsWith(key)) h[k.slice(8, 10)] = oRows[k]; s = obsSummary(h); est = !!s; }
+    days.push({ date, i, s, est });
+  }
+  const have = days.filter(d => d.s);
+  if (!have.length) { box.innerHTML = `<div class="empty">${yy}년 ${mm}월 ${city()} 자료가 아직 없습니다.</div>`; return; }
+  const mx = have.map(d => d.s.max).filter(v => v != null), mn = have.map(d => d.s.min).filter(v => v != null), rn = have.map(d => d.s.rain || 0);
+  const sum = `<div class="sum">
+    <div><small>월 최고</small><b style="color:#C4320A">${mx.length ? fmt(Math.max(...mx), '°') : '–'}</b></div>
+    <div><small>월 최저</small><b style="color:var(--cold)">${mn.length ? fmt(Math.min(...mn), '°') : '–'}</b></div>
+    <div><small>강수 합계</small><b>${fmt(rn.reduce((a, b) => a + b, 0), 'mm')}</b></div>
+    <div><small>비 온 날(1mm↑)</small><b>${rn.filter(v => v >= 1).length}일</b></div>
+    <div><small>영하 날</small><b>${mn.filter(v => v < 0).length}일</b></div></div>`;
+  // 차트: 최고·최저 기온(한 축) + 아래에 강수량(따로)
+  const Wv = 900, H1 = 190, H2 = 70, L = 44, RM = 10, T = 14, B = 22, cw = (Wv - L - RM) / n, cx = i => L + (i - .5) * cw;
+  const all = [...mx, ...mn]; const lo = Math.floor(Math.min(...all) / 5) * 5 - (Math.min(...all) % 5 === 0 ? 5 : 0), hi = Math.ceil(Math.max(...all) / 5) * 5 + (Math.max(...all) % 5 === 0 ? 5 : 0);
+  const y = v => T + (hi - v) / (hi - lo || 1) * (H1 - T - B);
+  let g = '';
+  for (let v = lo; v <= hi; v += 5) g += svgEl('line', { x1: L, x2: Wv - RM, y1: y(v), y2: y(v), stroke: v === 0 ? '#9AA9BF' : '#EEF2F7', 'stroke-dasharray': v === 0 ? '4 3' : '' })
+    + svgEl('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#8898AA' }, v + '°');
+  days.forEach(d => { if (d.i === 1 || d.i % 5 === 0) g += svgEl('text', { x: cx(d.i), y: H1 - 6, 'text-anchor': 'middle', 'font-size': 11, fill: '#8898AA' }, d.i + '일'); });
+  const line = (k, col) => { let p = '', pen = false; days.forEach(d => { const v = d.s && d.s[k]; if (v == null) { pen = false; return; } p += `${pen ? 'L' : 'M'}${cx(d.i).toFixed(1)},${y(v).toFixed(1)}`; pen = true; });
+    return svgEl('path', { d: p, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }); };
+  g += line('max', 'var(--s-max)') + line('min', 'var(--s-min)');
+  const lastD = [...have].reverse()[0];       // 마지막 날에 이름표(직접 표시)
+  if (lastD.s.max != null) g += svgEl('text', { x: Math.min(cx(lastD.i) + 6, Wv - RM - 24), y: y(lastD.s.max) - 6, 'font-size': 11, fill: '#4A5568' }, '최고');
+  if (lastD.s.min != null) g += svgEl('text', { x: Math.min(cx(lastD.i) + 6, Wv - RM - 24), y: y(lastD.s.min) + 14, 'font-size': 11, fill: '#4A5568' }, '최저');
+  g += svgEl('line', { id: 'm-cross', x1: 0, x2: 0, y1: T, y2: H1 - B, stroke: '#4A5568', opacity: 0 });
+  g += svgEl('rect', { id: 'm-hit', x: L, y: 0, width: Wv - L - RM, height: H1, fill: 'transparent' });
+  const rmax = Math.max(10, ...rn), yr = v => 16 + (1 - v / rmax) * (H2 - 32);   // 위 16px: 막대 위 숫자 자리
+  let g2 = svgEl('line', { x1: L, x2: Wv - RM, y1: yr(0), y2: yr(0), stroke: '#DDE3EC' }) + svgEl('text', { x: L - 6, y: yr(rmax) + 8, 'text-anchor': 'end', 'font-size': 11, fill: '#8898AA' }, Math.round(rmax) + 'mm');
+  days.forEach(d => { const v = d.s && d.s.rain; if (!v) return; const bw = Math.max(3, cw - 4);
+    g2 += svgEl('rect', { x: (cx(d.i) - bw / 2).toFixed(1), y: yr(v).toFixed(1), width: bw.toFixed(1), height: Math.max(1, yr(0) - yr(v)).toFixed(1), rx: Math.min(3, bw / 2), fill: 'var(--s-rain)' });
+    if (v >= 5) g2 += svgEl('text', { x: cx(d.i), y: yr(v) - 3, 'text-anchor': 'middle', 'font-size': 10, fill: '#4A5568' }, Math.round(v)); });
+  const rowsHtml = days.map(d => { const s = d.s, st = d.est ? '<span class="src">*</span>' : '', dt = new Date(yy, mm - 1, d.i);
+    if (!s) return `<tr><td>${mm}/${d.i}(${DOW[dt.getDay()]})</td><td colspan="7" style="text-align:left;color:#8898AA">자료 없음</td></tr>`;
+    return `<tr class="click" data-date="${d.date}"><td>${mm}/${d.i}(${DOW[dt.getDay()]})${st}${tags(s)}</td><td>${fmt(s.max, '°')}</td><td>${fmt(s.min, '°')}</td><td>${fmt(s.avg, '°')}</td>
+      <td>${s.rain ? fmt(s.rain, 'mm') : '–'}</td><td>${fmt(s.rh, '%', 0)}</td><td>${fmt(s.ws, 'm/s')}</td><td>${s.snow ? fmt(s.snow, 'cm') : '–'}</td></tr>`; }).join('');
+  setExport(ym, [{ name: '일별', title: `${placeName()} · ${yy}년 ${mm}월 지난 날씨`, note: `자료: 기상청 종관기상관측(ASOS) 일자료 — ${stnLabel()}${R().km ? `(약 ${R().km}km)` : ''} · ASOS가 없는 날은 초단기실황 집계 · 받은 시각 ${nowText()}`,
+    header: ['날짜', '최고기온(°C)', '최저기온(°C)', '평균기온(°C)', '강수량(mm)', '평균습도(%)', '평균풍속(m/s)', '최심적설(cm)', '자료'],
+    rows: days.map(d => { const s = d.s || {}, dt = new Date(yy, mm - 1, d.i);
+      return [`${mm}/${d.i}(${DOW[dt.getDay()]})`, s.max, s.min, s.avg, s.rain, s.rh, s.ws, s.snow, d.s ? (d.est ? '실황 집계' : 'ASOS') : '자료 없음']; }),
+    charts: [{ type: 'line', title: '일별 최고·최저기온(°C)', cat: 0, series: [{ col: 1, name: '최고기온', color: 'EB6834' }, { col: 2, name: '최저기온', color: '2A78D6' }] },
+             { type: 'bar', title: '일별 강수량(mm)', cat: 0, series: [{ col: 4, name: '강수량', color: '1BAF7A' }] }] }]);
+  box.innerHTML = `${sum}
+    <div class="legend"><span><i style="background:var(--s-max)"></i>최고기온</span><span><i style="background:var(--s-min)"></i>최저기온</span><span><i style="background:var(--s-rain);height:8px"></i>강수량(아래)</span></div>
+    <div class="chart-box" id="m-box"><svg viewBox="0 0 ${Wv} ${H1}" width="100%" role="img" aria-label="${yy}년 ${mm}월 ${city()} 일별 최고·최저기온">${g}</svg>
+      <svg viewBox="0 0 ${Wv} ${H2}" width="100%" role="img" aria-label="${yy}년 ${mm}월 ${city()} 일별 강수량">${g2}</svg><div class="tip" id="m-tip"></div></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>날짜</th><th>최고</th><th>최저</th><th>평균</th><th>강수량</th><th>습도</th><th>풍속</th><th>적설</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+    <div class="range-note" style="margin-top:6px">행 선택 시 해당일 상세(시간별 관측: ${OBS_START}부터)</div>`;
+  box.querySelector('tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-date]'); if (!tr) return; qDay.value = tr.dataset.date; setMode('day'); });
+  const hit = document.getElementById('m-hit'), tip = document.getElementById('m-tip'), cross = document.getElementById('m-cross'), mbox = document.getElementById('m-box');
+  const show = ev => {
+    const svgR = hit.ownerSVGElement.getBoundingClientRect(), k = svgR.width / Wv, xv = (ev.clientX - svgR.left) / k;
+    const i = Math.max(1, Math.min(days.length, Math.floor((xv - L) / cw) + 1));
+    const d = days[i - 1]; if (!d) return;
+    cross.setAttribute('x1', cx(d.i)); cross.setAttribute('x2', cx(d.i)); cross.setAttribute('opacity', .35);
+    const s = d.s, dt = new Date(yy, mm - 1, d.i);
+    tip.innerHTML = s ? `<b>${mm}/${d.i}(${DOW[dt.getDay()]})</b>${d.est ? ' <span class="src">관측 집계*</span>' : ''}<br>최고 <b>${fmt(s.max, '°')}</b> · 최저 <b>${fmt(s.min, '°')}</b><br>강수 ${s.rain ? fmt(s.rain, 'mm') : '없음'} · 습도 ${fmt(s.rh, '%', 0)}` : `<b>${mm}/${d.i}</b><br>자료 없음`;
+    tip.style.display = 'block';
+    const bx = mbox.getBoundingClientRect(), px = cx(d.i) * k + 12;
+    tip.style.left = (px + tip.offsetWidth > bx.width ? px - tip.offsetWidth - 24 : px) + 'px'; tip.style.top = '6px';
+  };
+  hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show);
+  hit.addEventListener('pointerleave', () => { tip.style.display = 'none'; cross.setAttribute('opacity', 0); });
+}
+
+const ymText = ym => `${ym.slice(0, 4)}년 ${+ym.slice(5, 7)}월`;
+async function renderRange(o, box) {   // 월 단위 기간 조회(공식 일자료 ASOS를 달마다 집계)
+  const from = qFrom.value, to = qTo.value; if (!from || !to) return;
+  const days = await dailyStn(R());
+  if (o !== office || from !== qFrom.value || to !== qTo.value || mode !== 'range') return;
+  const months = monthsBetween(from, to).map(ym => {
+    const [yy, mm] = ym.split('-').map(Number), total = new Date(yy, mm, 0).getDate();
+    const rows = Object.entries(days).filter(([d]) => d.startsWith(ym)).map(([, r]) => fromDaily(r));
+    const pick = k => rows.map(r => r[k]).filter(v => v != null), avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    const mx = pick('max'), mn = pick('min'), rn = rows.map(r => r.rain || 0);
+    return { ym, yy, mm, n: rows.length, total, avgMax: avg(mx), avgMin: avg(mn), avg: avg(pick('avg')), hi: mx.length ? Math.max(...mx) : null, lo: mn.length ? Math.min(...mn) : null,
+             rain: rows.length ? rn.reduce((a, b) => a + b, 0) : null, wet: rn.filter(v => v >= 1).length, heavy: rn.filter(v => v >= 5).length, frost: mn.filter(v => v < 0).length };
+  });
+  const have = months.filter(m => m.n);
+  const label = m => `${String(m.yy).slice(2)}.${m.mm}`;
+  if (!have.length) { box.innerHTML = `<div class="empty">${from} ~ ${to} ${esc(shortName())} 자료가 없습니다.</div>`; return; }
+  const his = have.map(m => m.hi).filter(v => v != null), los = have.map(m => m.lo).filter(v => v != null);
+  const hiM = have.find(m => m.hi === Math.max(...his)), loM = have.find(m => m.lo === Math.min(...los));
+  const sumRain = have.reduce((a, m) => a + (m.rain || 0), 0), wetM = have.reduce((a, m) => a.rain >= (m.rain || 0) ? a : m);
+  const sum = `<div class="sum">
+    <div><small>기간 최고</small><b style="color:#C4320A">${fmt(hiM.hi, '°')}</b> <span class="src">${ymText(hiM.ym)}</span></div>
+    <div><small>기간 최저</small><b style="color:var(--cold)">${fmt(loM.lo, '°')}</b> <span class="src">${ymText(loM.ym)}</span></div>
+    <div><small>강수 합계</small><b>${fmt(sumRain, 'mm', 0)}</b></div>
+    <div><small>비가 가장 많은 달</small><b>${ymText(wetM.ym)}</b> <span class="src">${fmt(wetM.rain, 'mm', 0)}</span></div>
+    <div><small>비 온 날(1mm↑)</small><b>${have.reduce((a, m) => a + m.wet, 0)}일</b></div>
+    <div><small>영하 날</small><b>${have.reduce((a, m) => a + m.frost, 0)}일</b></div></div>`;
+  // 차트: 월평균 최고·최저(한 축) + 아래에 월 강수량(따로)
+  const n = months.length, Wv = 900, H1 = 190, H2 = 80, L = 44, RM = 10, T = 14, B = 22, cw = (Wv - L - RM) / n, cx = i => L + (i + .5) * cw;
+  const all = [...have.map(m => m.avgMax), ...have.map(m => m.avgMin)].filter(v => v != null);
+  const lo = Math.floor(Math.min(...all) / 5) * 5 - 5, hi = Math.ceil(Math.max(...all) / 5) * 5 + 5;
+  const y = v => T + (hi - v) / (hi - lo || 1) * (H1 - T - B);
+  let g = '';
+  for (let v = lo; v <= hi; v += 5) g += svgEl('line', { x1: L, x2: Wv - RM, y1: y(v), y2: y(v), stroke: v === 0 ? '#9AA9BF' : '#EEF2F7', 'stroke-dasharray': v === 0 ? '4 3' : '' })
+    + svgEl('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#8898AA' }, v + '°');
+  const every = Math.max(1, Math.ceil(n / 12));
+  months.forEach((m, i) => { if (i % every === 0 || m.mm === 1) g += svgEl('text', { x: cx(i), y: H1 - 6, 'text-anchor': 'middle', 'font-size': 11, fill: m.mm === 1 ? '#4A5568' : '#8898AA' }, m.mm === 1 || i === 0 ? label(m) : m.mm + '월'); });
+  const line = (k, col) => { let p = '', pen = false; months.forEach((m, i) => { const v = m[k]; if (v == null) { pen = false; return; } p += `${pen ? 'L' : 'M'}${cx(i).toFixed(1)},${y(v).toFixed(1)}`; pen = true; });
+    return svgEl('path', { d: p, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }); };
+  g += line('avgMax', 'var(--s-max)') + line('avgMin', 'var(--s-min)');
+  if (n <= 36) months.forEach((m, i) => { if (m.avgMax == null) return;
+    g += svgEl('circle', { cx: cx(i).toFixed(1), cy: y(m.avgMax).toFixed(1), r: 3, fill: 'var(--s-max)', stroke: '#fff', 'stroke-width': 1.5 })
+       + svgEl('circle', { cx: cx(i).toFixed(1), cy: y(m.avgMin).toFixed(1), r: 3, fill: 'var(--s-min)', stroke: '#fff', 'stroke-width': 1.5 }); });
+  const li = months.map((m, i) => [m, i]).filter(([m]) => m.n).pop()[1];
+  g += svgEl('text', { x: cx(li) - 6, y: y(months[li].avgMax) - 8, 'text-anchor': 'end', 'font-size': 11, fill: '#4A5568' }, '평균 최고')
+     + svgEl('text', { x: cx(li) - 6, y: y(months[li].avgMin) + 16, 'text-anchor': 'end', 'font-size': 11, fill: '#4A5568' }, '평균 최저');
+  g += svgEl('line', { id: 'r-cross', x1: 0, x2: 0, y1: T, y2: H1 - B, stroke: '#4A5568', opacity: 0 });
+  g += svgEl('rect', { id: 'r-hit', x: L, y: 0, width: Wv - L - RM, height: H1, fill: 'transparent' });
+  const rmax = Math.max(50, ...have.map(m => m.rain || 0)), yr = v => 16 + (1 - v / rmax) * (H2 - 32);
+  let g2 = svgEl('line', { x1: L, x2: Wv - RM, y1: yr(0), y2: yr(0), stroke: '#DDE3EC' }) + svgEl('text', { x: L - 6, y: yr(rmax) + 8, 'text-anchor': 'end', 'font-size': 11, fill: '#8898AA' }, Math.round(rmax) + 'mm');
+  const top = new Set([...have].sort((a, b) => (b.rain || 0) - (a.rain || 0)).slice(0, 3).map(m => m.ym));   // 많이 온 3달만 숫자
+  months.forEach((m, i) => { if (!m.rain) return; const bw = Math.max(2, cw - Math.min(6, cw * .3));
+    g2 += svgEl('rect', { x: (cx(i) - bw / 2).toFixed(1), y: yr(m.rain).toFixed(1), width: bw.toFixed(1), height: Math.max(1, yr(0) - yr(m.rain)).toFixed(1), rx: Math.min(3, bw / 2), fill: 'var(--s-rain)' });
+    if (top.has(m.ym)) g2 += svgEl('text', { x: cx(i), y: yr(m.rain) - 3, 'text-anchor': 'middle', 'font-size': 10, fill: '#4A5568' }, Math.round(m.rain)); });
+  const rowsHtml = months.map(m => !m.n
+    ? `<tr><td>${m.yy}년 ${m.mm}월</td><td colspan="9" style="text-align:left;color:#8898AA">자료 없음</td></tr>`
+    : `<tr class="click" data-ym="${m.ym}"><td>${m.yy}년 ${m.mm}월${m.n < m.total && m.ym !== MAX_M ? ` <span class="src">(${m.n}/${m.total}일)</span>` : m.ym === MAX_M ? ` <span class="src">(${m.n}일까지)</span>` : ''}</td>
+       <td>${fmt(m.avgMax, '°')}</td><td>${fmt(m.avgMin, '°')}</td><td>${fmt(m.avg, '°')}</td><td>${fmt(m.hi, '°')}</td><td>${fmt(m.lo, '°')}</td>
+       <td>${m.rain ? fmt(m.rain, 'mm') : '–'}</td><td>${m.wet}일</td><td>${m.heavy}일</td><td>${m.frost ? `<span class="tag cold" style="margin:0">${m.frost}일</span>` : '0일'}</td></tr>`).join('');
+  const dayRows = Object.keys(days).filter(d => d.slice(0, 7) >= from && d.slice(0, 7) <= to).sort().map(d => { const s = fromDaily(days[d]);
+    return [d, DOW[new Date(d).getDay()], s.max, s.min, s.avg, s.rain, s.rh, s.ws, s.snow]; });
+  const note = `자료: 기상청 종관기상관측(ASOS) 일자료 — ${stnLabel()}${R().km ? `(약 ${R().km}km)` : ''} · 받은 시각 ${nowText()}`;
+  setExport(`${from}~${to}`, [
+    { name: '월별', title: `${placeName()} · ${ymText(from)} ~ ${ymText(to)} 월별 날씨`, note,
+      header: ['달', '평균 최고기온(°C)', '평균 최저기온(°C)', '평균기온(°C)', '최고기온(°C)', '최저기온(°C)', '강수량(mm)', '비 온 날(1mm↑)', '비 5mm↑ 날', '영하 날', '자료 일수'],
+      rows: months.map(m => [m.ym, m.avgMax, m.avgMin, m.avg, m.hi, m.lo, m.rain, m.n ? m.wet : null, m.n ? m.heavy : null, m.n ? m.frost : null, m.n]),
+      charts: [{ type: 'line', title: '월평균 최고·최저기온(°C)', cat: 0, series: [{ col: 1, name: '평균 최고', color: 'EB6834' }, { col: 2, name: '평균 최저', color: '2A78D6' }] },
+               { type: 'bar', title: '월 강수량(mm)', cat: 0, series: [{ col: 6, name: '강수량', color: '1BAF7A' }] }] },
+    { name: '일별', title: `${placeName()} · ${ymText(from)} ~ ${ymText(to)} 일별 날씨`, note,
+      header: ['날짜', '요일', '최고기온(°C)', '최저기온(°C)', '평균기온(°C)', '강수량(mm)', '평균습도(%)', '평균풍속(m/s)', '최심적설(cm)'], rows: dayRows },
+  ]);
+  box.innerHTML = `<div style="font-weight:600;margin-bottom:8px">${ymText(from)} ~ ${ymText(to)} · ${esc(shortName())} (${months.length}개월)</div>${sum}
+    <div class="legend"><span><i style="background:var(--s-max)"></i>월평균 최고기온</span><span><i style="background:var(--s-min)"></i>월평균 최저기온</span><span><i style="background:var(--s-rain);height:8px"></i>월 강수량(아래)</span></div>
+    <div class="chart-box" id="r-box"><svg viewBox="0 0 ${Wv} ${H1}" width="100%" role="img" aria-label="${from}~${to} ${esc(shortName())} 월평균 최고·최저기온">${g}</svg>
+      <svg viewBox="0 0 ${Wv} ${H2}" width="100%" role="img" aria-label="${from}~${to} ${esc(shortName())} 월 강수량">${g2}</svg><div class="tip" id="r-tip"></div></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>달</th><th>평균 최고</th><th>평균 최저</th><th>평균</th><th>최고</th><th>최저</th><th>강수량</th><th>비 온 날<br><small>1mm↑</small></th><th>비 5mm↑</th><th>영하 날</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+    <div class="range-note" style="margin-top:6px">행 선택 시 해당 월 일별 보기 · 평균 최고·최저: 일 최고·최저기온의 월평균 · 최고·최저: 월 극값</div>`;
+  box.querySelector('tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-ym]'); if (!tr) return; qMonth.value = tr.dataset.ym; setMode('month'); });
+  const hit = document.getElementById('r-hit'), tip = document.getElementById('r-tip'), cross = document.getElementById('r-cross'), rbox = document.getElementById('r-box');
+  const show = ev => {
+    const svgR = hit.ownerSVGElement.getBoundingClientRect(), k = svgR.width / Wv, xv = (ev.clientX - svgR.left) / k;
+    const i = Math.max(0, Math.min(n - 1, Math.floor((xv - L) / cw))), m = months[i];
+    cross.setAttribute('x1', cx(i)); cross.setAttribute('x2', cx(i)); cross.setAttribute('opacity', .35);
+    tip.innerHTML = m.n ? `<b>${m.yy}년 ${m.mm}월</b>${m.n < m.total ? ` <span class="src">${m.n}일 자료</span>` : ''}<br>평균 최고 <b>${fmt(m.avgMax, '°')}</b> · 평균 최저 <b>${fmt(m.avgMin, '°')}</b><br>최고 ${fmt(m.hi, '°')} · 최저 ${fmt(m.lo, '°')}<br>강수 ${m.rain ? fmt(m.rain, 'mm') : '없음'} · 비 온 날 ${m.wet}일 · 영하 ${m.frost}일`
+                     : `<b>${m.yy}년 ${m.mm}월</b><br>자료 없음`;
+    tip.style.display = 'block';
+    const bx = rbox.getBoundingClientRect(), px = cx(i) * k + 12;
+    tip.style.left = (px + tip.offsetWidth > bx.width ? px - tip.offsetWidth - 24 : px) + 'px'; tip.style.top = '6px';
+  };
+  hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show);
+  hit.addEventListener('pointerleave', () => { tip.style.display = 'none'; cross.setAttribute('opacity', 0); });
+}
+
+/* ═══ 엑셀 다운로드 — 지금 보고 있는 지난 날씨(하루/한 달/기간)를 .xlsx로 ═══════════════ */
+let lastExport = null;
+const rnd = v => v == null ? null : Math.round(v * 10) / 10;
+const stnLabel = () => `${REG.stations[R().stn] || R().stn} 관측소(지점 ${R().stn})`;
+const placeName = () => { const r = R(); return r.si ? `${r.sido} ${r.si}${r.gu ? ' ' + r.gu : ''}` : `${r.sido} 대표 지점`; };
+const nowText = () => new Date().toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' });
+function setExport(period, sheets) {
+  lastExport = period ? { period, sheets } : null;
+  document.getElementById('q-xlsx').disabled = !lastExport;
+}
+/* 엑셀(.xlsx) 파일을 이 화면에서 직접 만듦(외부 프로그램·인터넷 연결 불필요)
+   시트 = { name, title, note, header:[...], rows:[[...]], charts:[{ type:'line'|'bar', title, cat:열번호, series:[{ col, name, color }] }] }
+   → 1행 제목, 2행 자료 설명, 그 아래 엑셀 차트(화면 그래프와 같은 모양), 그 아래 표(머리글 남색·줄무늬·테두리, 숫자는 소수점 없이) */
+const XLSXW = (() => {
+  const enc = new TextEncoder();
+  const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const x = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const col = n => { let sx = ''; for (n++; n; n = Math.floor((n - 1) / 26)) sx = String.fromCharCode(65 + (n - 1) % 26) + sx; return sx; };
+  const isNum = v => typeof v === 'number' && isFinite(v);
+  const NS = 'http://schemas.openxmlformats.org/', HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const C_NS = `${NS}drawingml/2006/chart`, A_NS = `${NS}drawingml/2006/main`, R_NS = `${NS}officeDocument/2006/relationships`;
+  const CH = { line: 16, bar: 9 };          // 차트 높이(행 수)
+  function zip(files) {                      // 압축하지 않는(저장) ZIP
+    const parts = [], central = []; let off = 0;
+    for (const [name, text] of files) {
+      const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, crc, true);
+      h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nb.length, true);
+      parts.push(new Uint8Array(h.buffer), nb, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true);
+      c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
+      central.push(new Uint8Array(c.buffer), nb);
+      off += 30 + nb.length + data.length;
+    }
+    const csize = central.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  const STYLES = HEAD + `<styleSheet xmlns="${NS}spreadsheetml/2006/main">`
+    + '<fonts count="4"><font><sz val="10"/><color rgb="FF1F2937"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font>'
+    + '<font><b/><sz val="14"/><color rgb="FF24282C"/><name val="맑은 고딕"/></font><font><sz val="9"/><color rgb="FF6B7785"/><name val="맑은 고딕"/></font></fonts>'
+    + '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+    + '<fill><patternFill patternType="solid"><fgColor rgb="FF24282C"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F5FA"/><bgColor indexed="64"/></patternFill></fill></fills>'
+    + '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>'
+    + '<border><left style="thin"><color rgb="FFD5DCE6"/></left><right style="thin"><color rgb="FFD5DCE6"/></right><top style="thin"><color rgb="FFD5DCE6"/></top><bottom style="thin"><color rgb="FFD5DCE6"/></bottom><diagonal/></border></borders>'
+    + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8">'
+    + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    + '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+    + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+    + '<xf numFmtId="1" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+    + '<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+    + '<xf numFmtId="1" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+    + '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+    + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const rich = (t, sz, b) => `<c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="${sz}" b="${b ? 1 : 0}"><a:solidFill><a:srgbClr val="1F2937"/></a:solidFill><a:latin typeface="맑은 고딕"/><a:ea typeface="맑은 고딕"/></a:defRPr></a:pPr><a:r><a:rPr lang="ko-KR" sz="${sz}" b="${b ? 1 : 0}"/><a:t>${x(t)}</a:t></a:r></a:p></c:rich>`;
+  const txPr = sz => `<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="${sz}"><a:solidFill><a:srgbClr val="6B7785"/></a:solidFill><a:latin typeface="맑은 고딕"/><a:ea typeface="맑은 고딕"/></a:defRPr></a:pPr><a:endParaRPr lang="ko-KR"/></a:p></c:txPr>`;
+  function chartXml(ch, sheetName, r0, rows) {
+    const q = `'${sheetName.replace(/'/g, "''")}'`, n = rows.length, r1 = r0 + 1, r2 = r0 + n;
+    const ref = c => `${q}!$${col(c)}$${r1}:$${col(c)}$${r2}`;
+    const cat = `<c:cat><c:strRef><c:f>${ref(ch.cat)}</c:f><c:strCache><c:ptCount val="${n}"/>${rows.map((r, i) => `<c:pt idx="${i}"><c:v>${x(r[ch.cat] == null ? '' : r[ch.cat])}</c:v></c:pt>`).join('')}</c:strCache></c:strRef></c:cat>`;
+    const ser = ch.series.map((s, k) => {
+      const val = `<c:val><c:numRef><c:f>${ref(s.col)}</c:f><c:numCache><c:formatCode>0</c:formatCode><c:ptCount val="${n}"/>${rows.map((r, i) => isNum(r[s.col]) ? `<c:pt idx="${i}"><c:v>${r[s.col]}</c:v></c:pt>` : '').join('')}</c:numCache></c:numRef></c:val>`;
+      const fill = `<a:solidFill><a:srgbClr val="${s.color}"/></a:solidFill>`;
+      return ch.type === 'line'
+        ? `<c:ser><c:idx val="${k}"/><c:order val="${k}"/><c:tx><c:v>${x(s.name)}</c:v></c:tx><c:spPr><a:ln w="28575" cap="rnd">${fill}<a:round/></a:ln></c:spPr>`
+          + `<c:marker><c:symbol val="${n > 40 ? 'none' : 'circle'}"/><c:size val="5"/><c:spPr>${fill}<a:ln w="9525"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:ln></c:spPr></c:marker>${cat}${val}<c:smooth val="0"/></c:ser>`
+        : `<c:ser><c:idx val="${k}"/><c:order val="${k}"/><c:tx><c:v>${x(s.name)}</c:v></c:tx><c:spPr>${fill}</c:spPr><c:invertIfNegative val="0"/>${cat}${val}</c:ser>`;
+    }).join('');
+    const skip = Math.max(1, Math.ceil(n / 16));
+    const body = ch.type === 'line'
+      ? `<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${ser}<c:marker val="1"/><c:axId val="5001"/><c:axId val="5002"/></c:lineChart>`
+      : `<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/>${ser}<c:gapWidth val="60"/><c:axId val="5001"/><c:axId val="5002"/></c:barChart>`;
+    return HEAD + `<c:chartSpace xmlns:c="${C_NS}" xmlns:a="${A_NS}" xmlns:r="${R_NS}"><c:roundedCorners val="0"/><c:chart>`
+      + `<c:title><c:tx>${rich(ch.title, 1100, true)}</c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>${body}`
+      + `<c:catAx><c:axId val="5001"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="General" sourceLinked="0"/>`
+      + `<c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="low"/><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="D5DCE6"/></a:solidFill></a:ln></c:spPr>${txPr(800)}`
+      + `<c:crossAx val="5002"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:tickLblSkip val="${skip}"/><c:noMultiLvlLbl val="0"/></c:catAx>`
+      + `<c:valAx><c:axId val="5002"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="E7ECF3"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>`
+      + `<c:numFmt formatCode="0" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>${txPr(800)}`
+      + `<c:crossAx val="5001"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx>`
+      + `<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr></c:plotArea>`
+      + (ch.series.length > 1 ? `<c:legend><c:legendPos val="t"/><c:overlay val="0"/>${txPr(900)}</c:legend>` : '')
+      + `<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart><c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln w="9525"><a:solidFill><a:srgbClr val="E1E6EE"/></a:solidFill></a:ln></c:spPr></c:chartSpace>`;
+  }
+  function anchor(id, rid, c2, rTop, rBot) {
+    return `<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${rTop}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>`
+      + `<xdr:to><xdr:col>${c2}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${rBot}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>`
+      + `<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${id + 1}" name="차트 ${id}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr>`
+      + `<xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="${C_NS}"><c:chart xmlns:c="${C_NS}" xmlns:r="${R_NS}" r:id="${rid}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`;
+  }
+  return function build(sheets) {
+    const files = [], ct = [], wbSheets = [], wbRels = [];
+    let chartNo = 0, drawNo = 0;
+    sheets.forEach((sh, si) => {
+      const name = (sh.name || `Sheet${si + 1}`).replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31);
+      const header = sh.header || [], rows = sh.rows || [], charts = sh.charts || [];
+      const width = Math.max(header.length, ...rows.map(r => r.length), 1);
+      let r = 1; const xmlRows = [];
+      const cell = (ref, v, s) => v == null || v === '' ? `<c r="${ref}" s="${s}"/>` : isNum(v) ? `<c r="${ref}" s="${s}"><v>${v}</v></c>` : `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+      if (sh.title) xmlRows.push(`<row r="${r}" ht="24" customHeight="1">${cell('A' + r, sh.title, 6)}</row>`), r++;
+      if (sh.note) xmlRows.push(`<row r="${r}">${cell('A' + r, sh.note, 7)}</row>`), r++;
+      r++;                                   // 빈 줄
+      const anchors = [], rels = [];
+      charts.forEach(ch => {
+        const top = r - 1, h = CH[ch.type] || 14;
+        chartNo++;
+        rels.push(`<Relationship Id="rId${rels.length + 1}" Type="${R_NS}/chart" Target="../charts/chart${chartNo}.xml"/>`);
+        ch._file = `xl/charts/chart${chartNo}.xml`; ch._top = top;
+        anchors.push(anchor(anchors.length + 1, `rId${rels.length}`, Math.max(width, 8), top, top + h));
+        ct.push(`<Override PartName="/xl/charts/chart${chartNo}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`);
+        r += h + 1;
+      });
+      const hr = r;                          // 표 머리글 행
+      xmlRows.push(`<row r="${hr}" ht="30" customHeight="1">${header.map((v, c) => cell(col(c) + hr, v, 1)).join('')}</row>`);
+      rows.forEach((row, i) => {
+        const rr = hr + 1 + i, band = i % 2 === 1;
+        xmlRows.push(`<row r="${rr}">` + Array.from({ length: width }, (_, c) => { const v = row[c]; return cell(col(c) + rr, v, isNum(v) ? (band ? 5 : 3) : (band ? 4 : 2)); }).join('') + '</row>');
+      });
+      charts.forEach(ch => files.push([ch._file, chartXml(ch, name, hr, rows)]));
+      const widths = Array.from({ length: width }, (_, c) => Math.min(40, Math.max(7, ...[header[c], ...rows.map(rw => rw[c])].map(v => v == null ? 0 : [...String(isNum(v) ? Math.round(v) : v)].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 1.9 : 1.05), 0)))));
+      let drawing = '';
+      if (charts.length) {
+        drawNo++;
+        files.push([`xl/drawings/drawing${drawNo}.xml`, HEAD + `<xdr:wsDr xmlns:xdr="${NS}drawingml/2006/spreadsheetDrawing" xmlns:a="${A_NS}">${anchors.join('')}</xdr:wsDr>`]);
+        files.push([`xl/drawings/_rels/drawing${drawNo}.xml.rels`, HEAD + `<Relationships xmlns="${NS}package/2006/relationships">${rels.join('')}</Relationships>`]);
+        files.push([`xl/worksheets/_rels/sheet${si + 1}.xml.rels`, HEAD + `<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${R_NS}/drawing" Target="../drawings/drawing${drawNo}.xml"/></Relationships>`]);
+        ct.push(`<Override PartName="/xl/drawings/drawing${drawNo}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`);
+        drawing = '<drawing r:id="rId1"/>';
+      }
+      files.push([`xl/worksheets/sheet${si + 1}.xml`, HEAD + `<worksheet xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${R_NS}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>`
+        + `<sheetViews><sheetView workbookViewId="0"${si === 0 ? ' tabSelected="1"' : ''} showGridLines="0"/></sheetViews><sheetFormatPr defaultRowHeight="16.5"/>`
+        + `<cols>${widths.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${Math.ceil(w + 3)}" customWidth="1"/>`).join('')}</cols>`
+        + `<sheetData>${xmlRows.join('')}</sheetData><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>${drawing}</worksheet>`]);
+      ct.push(`<Override PartName="/xl/worksheets/sheet${si + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+      wbSheets.push(`<sheet name="${x(name)}" sheetId="${si + 1}" r:id="rId${si + 1}"/>`);
+      wbRels.push(`<Relationship Id="rId${si + 1}" Type="${R_NS}/worksheet" Target="worksheets/sheet${si + 1}.xml"/>`);
+    });
+    const all = [
+      ['[Content_Types].xml', HEAD + `<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>`
+        + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+        + ct.join('') + '</Types>'],
+      ['_rels/.rels', HEAD + `<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${R_NS}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ['xl/workbook.xml', HEAD + `<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${R_NS}"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${wbSheets.join('')}</sheets></workbook>`],
+      ['xl/_rels/workbook.xml.rels', HEAD + `<Relationships xmlns="${NS}package/2006/relationships">${wbRels.join('')}<Relationship Id="rId${sheets.length + 1}" Type="${R_NS}/styles" Target="styles.xml"/></Relationships>`],
+      ['xl/styles.xml', STYLES],
+      ...files,
+    ];
+    return zip(all);
+  };
+})();
+document.getElementById('q-xlsx').onclick = async () => {
+  if (!lastExport) return;
+  const btn = document.getElementById('q-xlsx'), label = btn.textContent;
+  const sheets = lastExport.sheets;
+  const file = `지난날씨_${shortName().replace(/\s+/g, '')}_${lastExport.period.replace('~', '-')}.xlsx`;
+  btn.disabled = true; btn.textContent = '만드는 중…';
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(XLSXW(sheets)); a.download = file;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } finally {
+    btn.textContent = label; btn.disabled = !lastExport;
+  }
+};
+
+document.getElementById('fc-xlsx').onclick = () => {   // 시간대별 예보 → 엑셀
+  if (!fcExport) return;
+  const r = R(), b = fcExport.base;
+  const baseFull = b ? `${b.slice(0, 4)}-${b.slice(4, 6)}-${b.slice(6, 8)} ${b.slice(8, 10)}:${b.slice(10, 12)}` : '';
+  const note = `자료: 기상청 단기예보 ${baseFull} 발표 · 예보 격자 ${r.g} · 강수량 「1mm 미만」 등은 기상청 표기 그대로 · 받은 시각 ${nowText()}`;
+  const hourly = fcExport.rows.map(x => { const d = new Date(+x[0].slice(0, 4), +x[0].slice(4, 6) - 1, +x[0].slice(6, 8)), h = +x[0].slice(8, 10);
+    return [`${d.getMonth() + 1}/${d.getDate()}(${DOW[d.getDay()]}) ${pad(h)}시`, skyIcon(x[2], x[3], h)[1] || '', x[1], x[4], x[5] || '강수없음', x[6], x[7], x[8] || '']; });
+  const daily = fcExport.days.map(([d, tmin, tmax, pop, wx]) => { const dt = new Date(d); return [`${dt.getMonth() + 1}/${dt.getDate()}(${DOW[dt.getDay()]})`, wx, tmin, tmax, pop]; });
+  const sheets = [
+    { name: '시간대별 예보', title: `${placeName()} · 시간대별 예보`, note,
+      header: ['일시', '날씨', '기온(°C)', '강수확률(%)', '강수량', '습도(%)', '풍속(m/s)', '적설'], rows: hourly,
+      charts: [{ type: 'line', title: '시간대별 기온(°C)', cat: 0, series: [{ col: 2, name: '기온', color: 'EB6834' }] }] },
+    ...(daily.length ? [{ name: '일별 요약', title: `${placeName()} · 오늘~글피 예보 요약`, note,
+      header: ['날짜', '날씨', '최저기온(°C)', '최고기온(°C)', '최고 강수확률(%)'], rows: daily }] : []),
+  ];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(XLSXW(sheets));
+  a.download = `시간대별예보_${shortName().replace(/\s+/g, '')}_${b ? b.slice(0, 8) + '_' + b.slice(8, 12) : ymd(new Date())}.xlsx`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+
+/* ═══ 시작 ═══════════════════════════════════════════════════════════════ */
+initRegions().then(ok => {
+  if (!ok) return;
+  let code = location.hash.slice(1);
+  if (!REG.byCode[code]) { try { code = localStorage.getItem('wx-code'); } catch (e) { code = null; } }
+  if (!REG.byCode[code]) code = (REG.list.find(r => r.sido === '서울특별시' && !r.si) || REG.list[0]).code;
+  pick(code);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+name: 데이터 품질 점검(검증·중복·충돌·최신성·변경 이력)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'construction/index.html'
+      - 'construction/tools/start_keys.json'
+      - 'data/review.json'
+      - 'data/evidence/**'
+      - 'quality/**'
+  schedule:
+    - cron: '10 2 * * *'      # 매일 11:10 KST — 착공 월 자동 갱신(10:40) 뒤. 봇 커밋은 push 실행을 일으키지 않아 예약으로 따라잡음
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions: read                # 수집 작업 실패 조회
+
+concurrency:
+  group: data-quality
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0       # 현장별 마지막 수정일(git blame)에 전체 기록 필요
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 단위 테스트(검증 규칙·중복 판별·충돌·이력) — 실패하면 결과를 바꾸지 않음
+        run: python -m unittest discover -s quality/tests -t . -v
+
+      - name: 품질 결과 만들기(data/)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m quality.build
+
+      - name: 변경 시 커밋·푸시
+        run: |
+          git add data/
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "데이터 품질 점검 결과 갱신 $(TZ=Asia/Seoul date '+%F %H:%M')"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

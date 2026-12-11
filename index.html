@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="마케팅팀">
+  <meta name="theme-color" content="#1C1F22">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="icon" href="./assets/icon-192.png">
+  <title>마케팅팀</title>
+  <link rel="stylesheet" href="./assets/brand.css">
+  <style>
+    /* ── 설치 버튼 (브랜드 카드 스타일 위에 얹는 유틸리티) ── */
+    #install-btn{
+      position:fixed;top:max(16px,env(safe-area-inset-top));right:16px;
+      background:var(--accent-bg);border:.5px solid var(--border2);
+      color:var(--accent);padding:6px 14px;border-radius:50px;
+      font-size:12px;cursor:pointer;font-family:var(--font);
+      z-index:20;display:none;transition:background .2s
+    }
+    #install-btn:hover{background:rgba(0,135,90,0.26)}
+
+    /* ── 첫 화면 (2026-10 시안): 왼쪽 위 CI·제목, 화면 폭 가득 영업소 알약 6개, 가운데 유리 느낌 카드 3개 ── */
+    body{background:var(--bg)}
+    .page-wrap{
+      max-width:none;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+      padding:0 clamp(18px,3vw,44px) max(40px,env(safe-area-inset-bottom));
+    }
+    .hero{padding:clamp(24px,4.5vh,40px) 0 0}
+    .hero-ci{display:block;width:clamp(140px,14vw,200px);height:auto;opacity:.9}
+    .hero-title{
+      font-size:clamp(28px,3.4vw,44px);font-weight:700;letter-spacing:-.02em;line-height:1.25;
+      margin-top:clamp(18px,3.5vh,30px);color:var(--text);word-break:keep-all;
+    }
+
+    /* 영업소 칸은 오른쪽 위 배경 CI(brand.css .brand-logo: top 6%, 폭 min(42vw,520px), 높이 = 폭×0.455) 아래에서 시작 */
+    .hero-head{min-height:calc(6vh + min(42vw,520px) * 0.455 + 6px - clamp(24px,4.5vh,40px))}
+    .office-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(10px,1.4vw,20px);margin-top:clamp(44px,8vh,80px)}   /* CI 아래 여백(2026-11 조금 내림) */
+    .office-chip{
+      display:flex;align-items:center;justify-content:center;
+      height:clamp(48px,7.5vh,60px);padding:0 10px;border-radius:10px;
+      background:var(--bg2);border:1px solid var(--border);border-top:2px solid var(--brand);
+      font-size:clamp(14px,1.2vw,16px);font-weight:600;color:var(--text);white-space:nowrap;
+    }
+
+    .nav-grid{
+      width:100%;max-width:min(82%,1400px);margin:auto;padding-top:36px;
+      grid-template-columns:repeat(var(--nav-cols,4),1fr);gap:clamp(14px,2vw,28px);   /* --nav-cols: 보이는 메뉴 수에 맞춰 아래 스크립트가 정함 */
+    }
+    @media(max-width:1100px){.nav-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(min-width:1101px){.nav-grid.five{max-width:min(94%,1560px)}}   /* 메뉴 5칸일 때 조금 넓게 */
+    .nav-card-title{word-break:keep-all}
+    .nav-card{
+      display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;
+      min-height:clamp(190px,28vh,230px);padding:26px 24px 22px;border-radius:12px;
+      background:var(--bg2);border:1px solid var(--border);
+      box-shadow:0 1px 2px rgba(0,0,0,0.35);
+    }
+    .nav-card:hover{border-color:var(--brand);background:#282D32;transform:none}
+    .nav-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    .nav-card[hidden]{display:none}
+    .nav-card-icon{font-size:clamp(26px,2.4vw,32px);line-height:1}
+    .nav-card-title{font-size:clamp(17px,1.5vw,20px);font-weight:700;margin-top:16px;color:var(--text);letter-spacing:-.01em}
+    .nav-card-desc{flex:1 0 auto;max-width:32em;margin-top:8px;font-size:clamp(13.5px,1vw,14.5px);line-height:1.65;color:var(--text2);word-break:keep-all}
+    .nav-card-badge{
+      margin-top:16px;font-size:12.5px;padding:3px 10px;border-radius:6px;
+      background:transparent;border:1px solid var(--border);color:var(--accent);
+    }
+
+    /* 영업소 칸 아래 권역 날씨(기상청 단기예보, weather-data.js) — 영업소 칸과 같은 열에 오늘~글피 */
+    .weather-row{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(10px,1.4vw,20px);margin-top:10px}
+    .wx{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:8px 4px 7px;border-radius:10px;
+      background:var(--bg2);border:1px solid var(--border)}
+    .wx-d{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;text-align:center}
+    .wx-l{font-size:11.5px;color:var(--text2);white-space:nowrap}
+    .wx-i{font-size:clamp(16px,1.5vw,20px);line-height:1.25}
+    .wx-t{font-size:12.5px;font-weight:600;line-height:1.25;color:var(--text);white-space:nowrap}   /* 최고 위·최저 아래(좁은 화면에서도 안 겹치게) */
+    .wx-t span{display:block;font-size:11.5px;font-weight:400;color:var(--text3)}
+    .wx-p{font-size:10px;color:#7FB8E6;white-space:nowrap;letter-spacing:-.02em}
+    .wx-p.dry{color:var(--text3)}
+    .weather-note{margin-top:6px;font-size:11.5px;color:var(--text3);text-align:right}
+
+    @media(max-width:900px){
+      .hero-head{min-height:0}
+      .office-chips{grid-template-columns:repeat(3,1fr)}
+      .weather-row{grid-template-columns:repeat(3,1fr)}
+      /* 좁은 화면: 영업소 칸 바로 아래에 그 영업소 날씨(3칸씩 — 영업소 줄, 날씨 줄 번갈아) */
+      .office-wx{display:grid;grid-template-columns:repeat(3,1fr);column-gap:clamp(10px,1.4vw,20px);row-gap:6px;margin-top:clamp(30px,5.5vh,48px)}
+      .office-wx>.office-chips,.office-wx>.weather-row{display:contents}
+      .office-wx>.weather-row[hidden]{display:none}
+      .office-wx:not(:has(.office-chip)){display:none}   /* 고객사용(영업소 칸 없음)에선 빈 칸 안 남게 */
+      .office-wx .office-chip:nth-child(1){grid-area:1/1;margin-top:0px}
+      .office-wx .weather-row>:nth-child(1){grid-area:2/1}
+      .office-wx .office-chip:nth-child(2){grid-area:1/2;margin-top:0px}
+      .office-wx .weather-row>:nth-child(2){grid-area:2/2}
+      .office-wx .office-chip:nth-child(3){grid-area:1/3;margin-top:0px}
+      .office-wx .weather-row>:nth-child(3){grid-area:2/3}
+      .office-wx .office-chip:nth-child(4){grid-area:3/1;margin-top:8px}
+      .office-wx .weather-row>:nth-child(4){grid-area:4/1}
+      .office-wx .office-chip:nth-child(5){grid-area:3/2;margin-top:8px}
+      .office-wx .weather-row>:nth-child(5){grid-area:4/2}
+      .office-wx .office-chip:nth-child(6){grid-area:3/3;margin-top:8px}
+      .office-wx .weather-row>:nth-child(6){grid-area:4/3}
+      .office-wx .office-chip:nth-child(7){grid-area:5/1;margin-top:8px}
+      .office-wx .weather-row>:nth-child(7){grid-area:6/1}
+      .office-wx .office-chip:nth-child(8){grid-area:5/2;margin-top:8px}
+      .office-wx .weather-row>:nth-child(8){grid-area:6/2}
+      .office-wx .office-chip:nth-child(9){grid-area:5/3;margin-top:8px}
+      .office-wx .weather-row>:nth-child(9){grid-area:6/3}
+      .office-wx .office-chip:nth-child(10){grid-area:7/1;margin-top:8px}
+      .office-wx .weather-row>:nth-child(10){grid-area:8/1}
+      .office-wx .office-chip:nth-child(11){grid-area:7/2;margin-top:8px}
+      .office-wx .weather-row>:nth-child(11){grid-area:8/2}
+      .office-wx .office-chip:nth-child(12){grid-area:7/3;margin-top:8px}
+      .office-wx .weather-row>:nth-child(12){grid-area:8/3}
+      .office-wx .office-chip:nth-child(13){grid-area:9/1;margin-top:8px}
+      .office-wx .weather-row>:nth-child(13){grid-area:10/1}
+      .office-wx .office-chip:nth-child(14){grid-area:9/2;margin-top:8px}
+      .office-wx .weather-row>:nth-child(14){grid-area:10/2}
+      .office-wx .office-chip:nth-child(15){grid-area:9/3;margin-top:8px}
+      .office-wx .weather-row>:nth-child(15){grid-area:10/3}
+      .office-wx .office-chip:nth-child(16){grid-area:11/1;margin-top:8px}
+      .office-wx .weather-row>:nth-child(16){grid-area:12/1}
+      .nav-grid{grid-template-columns:1fr;max-width:520px}
+      .nav-card{min-height:0;padding:26px 20px}
+    }
+    @media(max-width:420px){
+      .office-chips{grid-template-columns:repeat(2,1fr)}
+      .weather-row{grid-template-columns:repeat(2,1fr)}
+      .office-wx{grid-template-columns:repeat(2,1fr)}   /* 2칸씩: 영업소 2개 → 날씨 2개 → … */
+      .office-wx .office-chip:nth-child(1){grid-area:1/1;margin-top:0px}
+      .office-wx .weather-row>:nth-child(1){grid-area:2/1}
+      .office-wx .office-chip:nth-child(2){grid-area:1/2;margin-top:0px}
+      .office-wx .weather-row>:nth-child(2){grid-area:2/2}
+      .office-wx .office-chip:nth-child(3){grid-area:3/1;margin-top:8px}
+      .office-wx .weather-row>:nth-child(3){grid-area:4/1}
+      .office-wx .office-chip:nth-child(4){grid-area:3/2;margin-top:8px}
+      .office-wx .weather-row>:nth-child(4){grid-area:4/2}
+      .office-wx .office-chip:nth-child(5){grid-area:5/1;margin-top:8px}
+      .office-wx .weather-row>:nth-child(5){grid-area:6/1}
+      .office-wx .office-chip:nth-child(6){grid-area:5/2;margin-top:8px}
+      .office-wx .weather-row>:nth-child(6){grid-area:6/2}
+      .office-wx .office-chip:nth-child(7){grid-area:7/1;margin-top:8px}
+      .office-wx .weather-row>:nth-child(7){grid-area:8/1}
+      .office-wx .office-chip:nth-child(8){grid-area:7/2;margin-top:8px}
+      .office-wx .weather-row>:nth-child(8){grid-area:8/2}
+      .office-wx .office-chip:nth-child(9){grid-area:9/1;margin-top:8px}
+      .office-wx .weather-row>:nth-child(9){grid-area:10/1}
+      .office-wx .office-chip:nth-child(10){grid-area:9/2;margin-top:8px}
+      .office-wx .weather-row>:nth-child(10){grid-area:10/2}
+      .office-wx .office-chip:nth-child(11){grid-area:11/1;margin-top:8px}
+      .office-wx .weather-row>:nth-child(11){grid-area:12/1}
+      .office-wx .office-chip:nth-child(12){grid-area:11/2;margin-top:8px}
+      .office-wx .weather-row>:nth-child(12){grid-area:12/2}
+      .office-wx .office-chip:nth-child(13){grid-area:13/1;margin-top:8px}
+      .office-wx .weather-row>:nth-child(13){grid-area:14/1}
+      .office-wx .office-chip:nth-child(14){grid-area:13/2;margin-top:8px}
+      .office-wx .weather-row>:nth-child(14){grid-area:14/2}
+      .office-wx .office-chip:nth-child(15){grid-area:15/1;margin-top:8px}
+      .office-wx .weather-row>:nth-child(15){grid-area:16/1}
+      .office-wx .office-chip:nth-child(16){grid-area:15/2;margin-top:8px}
+      .office-wx .weather-row>:nth-child(16){grid-area:16/2}
+    }
+  </style>
+</head>
+<body>
+
+<div class="brand-bg">
+  <img class="brand-logo" src="./assets/halla_logo.png" alt="HALLA CEMENT">
+</div>
+
+<button id="install-btn">⬇ 앱 설치</button>
+
+<div class="page-wrap">
+
+  <div class="hero">
+    <div class="hero-head">
+      <img class="hero-ci" src="./assets/halla_ci.png" alt="HALLA CEMENT">
+      <div class="hero-title">마케팅팀 정보 조회 시스템</div>
+    </div>
+    <div class="office-wx">
+    <div class="office-chips">
+      <span class="office-chip">서울 영업소</span>
+      <span class="office-chip">부산 영업소</span>
+      <span class="office-chip">대구 영업소</span>
+      <span class="office-chip">인천 영업소</span>
+      <span class="office-chip">대전 영업소</span>
+      <span class="office-chip">울산 영업소</span>
+      <span class="office-chip">세종 영업소</span>
+      <span class="office-chip">경기 영업소</span>
+      <span class="office-chip">강원 영업소</span>
+      <span class="office-chip">충북 영업소</span>
+      <span class="office-chip">충남 영업소</span>
+      <span class="office-chip">전북 영업소</span>
+      <span class="office-chip">전남광주 영업소</span>
+      <span class="office-chip">경북 영업소</span>
+      <span class="office-chip">경남 영업소</span>
+      <span class="office-chip">제주 영업소</span>
+    </div>
+    <div class="weather-row" id="weather-row" hidden></div>
+    </div>
+    <div class="weather-note" id="weather-note" hidden></div>
+  </div>
+
+  <div class="nav-grid">
+    <a class="nav-card" id="weather-card" href="./weather/index.html" hidden>
+      <div class="nav-card-icon">🌤️</div>
+      <div class="nav-card-title">권역 날씨</div>
+      <div class="nav-card-desc">전국 시·군·구 현재 날씨, 3일 시간대별 예보, 2021년 이후 일별 기록</div>
+      <span class="nav-card-badge">매시간 갱신</span>
+    </a>
+    <a class="nav-card" href="./construction/index.html">
+      <div class="nav-card-icon">🏗️</div>
+      <div class="nav-card-title">전국 착공현황</div>
+      <div class="nav-card-desc">전국 아파트·SOC 착공 현장 — 지역·상태·건설사별 현황</div>
+      <span class="nav-card-badge">수시 조회</span>
+    </a>
+    <a class="nav-card" href="./news/index.html">
+      <div class="nav-card-icon">🏭</div>
+      <div class="nav-card-title">업종 관련 뉴스</div>
+      <div class="nav-card-desc">전국 건설·레미콘·시멘트 업계 기사 최신순 정리, 키워드 검색</div>
+      <span class="nav-card-badge">매일 갱신</span>
+    </a>
+    <a class="nav-card" href="./construction/trend.html">
+      <div class="nav-card-icon">📊</div>
+      <div class="nav-card-title">전국 착공·인허가 통계</div>
+      <div class="nav-card-desc">국토교통부 통계 기준 전국 건축 착공·인허가 연면적·동수 추이</div>
+      <span class="nav-card-badge">국토부 통계</span>
+    </a>
+  </div>
+
+
+  <div class="biz-info" style="margin:28px auto 0;padding:14px 16px 24px;max-width:960px;text-align:center;font-size:11.5px;line-height:1.7;color:#8898AA;word-break:keep-all">한라시멘트주식회사 · 대표자 임경태, 황석용(각자대표) · 사업자등록번호 226-81-22191<br>본점·사업장: 강원특별자치도 강릉시 옥계면 산계길 225</div>
+</div>
+
+<!-- 자동 갱신되는 자료 파일은 브라우저가 옛 파일을 계속 쓰지 않도록 10분 단위 주소로 받음 -->
+<script>document.write('<script src="./weather-data.js?t=' + Math.floor(Date.now() / 600000) + '"><\/script>');</script>
+<script>
+/* 영업소 권역 날씨 — 영업소 칸 순서대로 한 칸씩(자료가 없으면 줄 전체를 숨김) */
+(function () {
+  if (typeof WEATHER === 'undefined' || !WEATHER || !WEATHER.regions) return;
+  const row = document.getElementById('weather-row'), note = document.getElementById('weather-note');
+  const by = Object.fromEntries(WEATHER.regions.map(r => [r.office, r]));
+  const t = v => v == null ? '-' : v + '°';
+  row.innerHTML = [...document.querySelectorAll('.office-chip')].map(chip => {
+    const r = by[chip.textContent.replace(/\s*영업소\s*$/, '').trim()];
+    if (!r) return '<div></div>';
+    return `<div class="wx" title="${r.city} 기준">` + r.days.map(d => `
+      <div class="wx-d" title="${d.date} ${d.wx}">
+        <div class="wx-l">${d.label}</div><div class="wx-i">${d.icon}</div>
+        <div class="wx-t">${t(d.tmax)}<span>${t(d.tmin)}</span></div>
+        <div class="wx-p${(d.pop || 0) < 30 ? ' dry' : ''}">${d.pop == null ? '' : '☂' + d.pop + '%'}</div>
+      </div>`).join('') + '</div>';
+  }).join('');
+  note.textContent = `날씨: ${WEATHER.source} ${WEATHER.base} 발표 · 영업소 대표 도시(${WEATHER.regions.map(r => r.city).join('·')}) · 최고/최저기온, ☂ 강수확률`;
+  row.hidden = false; note.hidden = false;
+  document.getElementById('weather-card').hidden = false;      // 날씨 자료가 있을 때만 메뉴 표시
+})();
+/* 메뉴 칸 수: 보이는 메뉴가 5개면 한 줄 5칸, 6개 이상이면 3칸씩 두 줄, 그 외 4칸(좁은 화면은 CSS가 2칸·1칸) */
+(function () {
+  const grid = document.querySelector('.nav-grid');
+  if (!grid) return;
+  const fit = () => {
+    const n = [...grid.children].filter(c => !c.hidden).length;
+    grid.style.setProperty('--nav-cols', n === 5 ? 5 : n >= 6 ? 3 : 4);
+    grid.classList.toggle('five', n === 5);
+  };
+  fit();
+  new MutationObserver(fit).observe(grid, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+})();
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   서비스워커 등록
+═══════════════════════════════════════════════════════════════ */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PWA 설치 프롬프트
+═══════════════════════════════════════════════════════════════ */
+let deferredPrompt = null;
+const installBtn = document.getElementById('install-btn');
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.style.display = 'block';
+});
+
+installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') installBtn.style.display = 'none';
+  deferredPrompt = null;
+});
+
+window.addEventListener('appinstalled', () => {
+  installBtn.style.display = 'none';
+  deferredPrompt = null;
+});
+</script>
+</body>
+</html>

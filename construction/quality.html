@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>데이터 품질 관리 · 마케팅팀</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --ink:#1C2228; --ink-muted:#4A5568; --ink-faint:#8A94A0; --line:#DDE3EA; --bg:#F4F6F8; --card:#FFFFFF;
+    --green:#00875A; --green-bg:#E6F4EA; --amber:#9A5B00; --amber-bg:#FFF4E5; --red:#B91C1C; --red-bg:#FDE8E8;
+    --font:"Pretendard Variable","Pretendard","Malgun Gothic",system-ui,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); font-size:15px; }
+  .site-header { background:#24282C; border-bottom:2px solid #00875A; color:#fff; padding:16px 24px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .back { flex-shrink:0; color:#B9C0C7; font-size:12px; text-decoration:none; border:1px solid rgba(185,192,199,.45); border-radius:20px; padding:5px 12px; white-space:nowrap; }
+  .site-title { font-size:19px; font-weight:700; }
+  .site-sub { font-size:12px; color:#A4ABB2; margin-top:2px; }
+  .header-meta { font-size:12px; color:#A4ABB2; text-align:right; line-height:1.6; }
+  main { max-width:1280px; margin:0 auto; padding:20px 16px 48px; }
+  .lead { font-size:13px; color:var(--ink-muted); line-height:1.7; margin:0 0 16px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:18px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; cursor:pointer; text-align:left; font:inherit; color:inherit; }
+  .kpi:hover, .kpi.on { border-color:var(--green); box-shadow:0 0 0 3px rgba(0,135,90,.12); }
+  .kpi .l { font-size:12px; color:var(--ink-muted); }
+  .kpi .v { font-size:26px; font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .kpi .s { font-size:11px; color:var(--ink-faint); margin-top:2px; }
+  .kpi.ok .v { color:var(--green); } .kpi.need .v { color:var(--amber); } .kpi.fail .v { color:var(--red); }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  .panel h2 { font-size:16px; margin:0 0 10px; }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+  .tools input, .tools select { font:inherit; font-size:13px; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .tools input { flex:1; min-width:180px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; background:#F0F3F6; color:var(--ink-muted); font-weight:600; padding:8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr.row { cursor:pointer; } tr.row:hover td { background:#F7FAF8; }
+  .scroll { overflow-x:auto; }
+  .chip { display:inline-block; padding:1px 7px; border-radius:8px; font-size:11px; font-weight:600; white-space:nowrap; }
+  .chip.ok { background:var(--green-bg); color:#166534; } .chip.need { background:var(--amber-bg); color:var(--amber); } .chip.fail { background:var(--red-bg); color:var(--red); }
+  .lv { font-size:11px; font-weight:700; } .lv.error { color:var(--red); } .lv.warn { color:var(--amber); } .lv.info { color:var(--ink-faint); }
+  ul.iss { margin:0; padding-left:16px; line-height:1.6; } ul.iss li.ack { color:var(--ink-faint); text-decoration:line-through; }
+  .empty { color:var(--ink-faint); padding:18px; text-align:center; }
+  .btn { font:inherit; font-size:12px; padding:5px 10px; border-radius:7px; border:1px solid var(--line); background:#fff; cursor:pointer; white-space:nowrap; }
+  .btn.pri { background:var(--green); border-color:var(--green); color:#fff; }
+  .muted { color:var(--ink-faint); font-size:12px; }
+  dialog { border:1px solid var(--line); border-radius:12px; padding:0; width:min(760px, calc(100vw - 32px)); }
+  dialog::backdrop { background:rgba(0,0,0,.35); }
+  .dlg-h { padding:14px 16px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .dlg-b { padding:14px 16px; max-height:70vh; overflow:auto; font-size:13px; line-height:1.6; }
+  .kv { display:grid; grid-template-columns:120px 1fr; gap:4px 10px; margin-bottom:12px; }
+  .kv div:nth-child(odd) { color:var(--ink-muted); }
+  pre { background:#F0F3F6; padding:10px; border-radius:8px; white-space:pre-wrap; word-break:break-all; font-size:12px; }
+  @media (max-width:760px) {
+    .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .site-header { padding:14px 16px; }
+    .header-meta { text-align:left; }
+    .hide-m { display:none; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div style="display:flex;align-items:center;gap:14px;">
+    <a class="back" href="./">← 착공현황</a>
+    <div>
+      <div class="site-title">데이터 품질 관리</div>
+      <div class="site-sub">착공현황 현장 데이터의 검증 상태 · 중복 · 출처 충돌 · 최신성 · 수집 실패</div>
+    </div>
+  </div>
+  <div class="header-meta" id="meta">—</div>
+</header>
+<main>
+  <p class="lead">검증 규칙은 값을 고치지 않고 문제만 표시합니다. 원본 값은 관리자가 근거를 확인한 뒤 직접 고치고, 확인만 한 항목은 「확인 처리」로 남깁니다(변경 내용은 data/history.jsonl에 자동 기록).
+    「검증 완료」는 자동 규칙을 모두 통과하고 착공 월이 공식 자료(건축HUB)로 뒷받침된다는 뜻이며, 모든 항목을 사람이 현장 확인했다는 뜻은 아닙니다.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="panel">
+    <h2 id="list-title">문제 현장</h2>
+    <div class="tools">
+      <input id="q" type="search" placeholder="현장명 · 시군구 · 규칙 검색">
+      <select id="lv"><option value="">모든 수준</option><option value="error">오류</option><option value="warn">확인 필요</option><option value="info">참고 포함</option></select>
+      <span class="muted" id="count"></span>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>현장 ID</th><th>현장명</th><th class="hide-m">지역</th><th>상태</th><th>문제 원인</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel">
+    <h2>중복 판별 결과 <span class="muted">— 자동으로 합치지 않음, 관리자 판정 필요</span></h2>
+    <div class="scroll"><table><thead><tr><th>쌍</th><th>분류</th><th>점수</th><th>근거</th><th>관리자 판정</th></tr></thead><tbody id="dups"></tbody></table></div>
+  </section>
+
+  <section class="panel">
+    <h2>수집 작업 실패 <span class="muted">— 최근 7일 GitHub Actions</span></h2>
+    <div class="scroll"><table><thead><tr><th>작업</th><th>시각(UTC)</th><th>이후 정상 실행</th><th>기록</th></tr></thead><tbody id="fails"></tbody></table></div>
+  </section>
+
+  <section class="panel">
+    <h2>검증 규칙 <span class="muted">— quality/rules.py · 단위 테스트 quality/tests</span></h2>
+    <div class="scroll"><table><thead><tr><th>코드</th><th>수준</th><th>내용</th><th>해당 현장</th></tr></thead><tbody id="rules"></tbody></table></div>
+    <p class="muted" id="policy"></p>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <div class="dlg-h"><strong id="dlg-t">—</strong><button class="btn" onclick="dlg.close()">닫기</button></div>
+  <div class="dlg-b" id="dlg-b"></div>
+</dialog>
+
+<script src="../data/quality.js"></script>
+<script>
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+// GitHub 저장소: GitHub Pages 주소(계정.github.io/저장소)에서 자동으로 알아냄, 아니면 branch.json의 repo
+const GH_REPO = location.hostname.endsWith('.github.io')
+  ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/').filter(Boolean)[0] || location.hostname)
+  : '계정/저장소';
+const REVIEW_EDIT = `https://github.com/${GH_REPO}/edit/main/data/review.json`;
+const SITE_EDIT = `https://github.com/${GH_REPO}/edit/main/construction/index.html`;
+const LVNAME = { error: '오류', warn: '확인 필요', info: '참고' };
+const STC = { '검증 완료': 'ok', '확인 필요': 'need', '검증 실패': 'fail' };
+const dlg = document.getElementById('dlg');
+let filter = { key: 'issues', label: '문제 현장(검증 실패·확인 필요)' };
+
+function names() {
+  const m = {};
+  // 착공현황 화면과 같은 RAW 를 읽지 않고, quality.js 에 함께 들어 있는 이름 목록을 씀
+  (QUALITY.names || []).forEach(([k, n, p, c]) => m[k] = { n, p, c });
+  return m;
+}
+
+function init() {
+  if (typeof QUALITY === 'undefined') {
+    document.querySelector('main').innerHTML = '<div class="panel empty">품질 결과(data/quality.js)를 불러오지 못했습니다. 품질 점검 작업(quality.yml) 실행 기록을 확인하세요.</div>';
+    return;
+  }
+  const S = QUALITY.summary, N = names();
+  document.getElementById('meta').innerHTML = `점검 ${esc(QUALITY.generated)}<br>데이터 기준일 ${esc(QUALITY.asof || '—')}`;
+  const cf = S.collect_fail == null ? '조회 안 함' : S.collect_fail;
+  const cards = [
+    ['all', '전체 현장', S.total, `아파트 ${S.apt} · SOC ${S.soc}`, ''],
+    ['ok', '검증 완료', S.verified, '자동 규칙 통과', 'ok'],
+    ['need', '확인 필요', S.need, '누락·모순·추정', 'need'],
+    ['fail', '검증 실패', S.failed, '논리 오류·중복 확정', 'fail'],
+    ['dup', '중복 의심', S.dup, '관리자 판정 대상', 'need'],
+    ['conflict', '출처 간 충돌', S.conflict, '건축HUB ↔ 입력값', 'need'],
+    ['collect', '수집 실패', cf, S.collect_fail_all == null ? '' : `7일간 실패 ${S.collect_fail_all}건 중 미복구`, S.collect_fail ? 'fail' : ''],
+    ['stale', '갱신 필요', S.stale, '갱신 주기 초과', 'need'],
+  ];
+  document.getElementById('kpis').innerHTML = cards.map(([k, l, v, s, cls]) =>
+    `<button class="kpi ${cls}" data-k="${k}"><div class="l">${l}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></button>`).join('');
+  document.querySelectorAll('.kpi').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (k === 'collect') { document.getElementById('fails').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (k === 'dup') { document.getElementById('dups').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    filter = { key: k, label: b.querySelector('.l').textContent };
+    document.querySelectorAll('.kpi').forEach(x => x.classList.toggle('on', x === b));
+    renderRows();
+  });
+  document.getElementById('q').oninput = renderRows;
+  document.getElementById('lv').onchange = renderRows;
+  renderRows(); renderDups(N); renderFails(); renderRules();
+  document.getElementById('policy').textContent = '갱신 주기(그 현장 줄이 이 기간 동안 한 번도 바뀌지 않으면 「갱신 필요」): ' +
+    Object.entries(QUALITY.refresh_days).map(([k, v]) => `${k} ${v}일`).join(' · ');
+}
+
+function match(key, s) {
+  const open = s.iss.filter(i => !i[4]);
+  switch (key) {
+    case 'all': return true;
+    case 'ok': return s.st === '검증 완료';
+    case 'need': return s.st === '확인 필요';
+    case 'fail': return s.st === '검증 실패';
+    case 'dup': return open.some(i => i[0] === 'H1_dup_suspect' || i[0] === 'H2_dup_confirmed');
+    case 'conflict': return open.some(i => i[0] === 'F1_conflict');
+    case 'stale': return open.some(i => i[0] === 'G1_stale');
+    case 'rule': return s.iss.some(i => i[0] === filter.code);
+    default: return s.st !== '검증 완료';
+  }
+}
+
+function renderRows() {
+  const N = names(), kw = document.getElementById('q').value.trim().toLowerCase(), lv = document.getElementById('lv').value;
+  const list = Object.entries(QUALITY.sites).filter(([k, s]) => match(filter.key, s)).filter(([k, s]) => {
+    const n = N[k] || {};
+    const shown = s.iss.filter(i => lv === 'info' ? true : lv ? i[1] === lv : i[1] !== 'info');
+    if (lv && lv !== 'info' && !shown.length) return false;
+    return !kw || `${n.n} ${n.p} ${n.c} ${s.id} ${s.iss.map(i => i[0] + ' ' + i[3]).join(' ')}`.toLowerCase().includes(kw);
+  });
+  document.getElementById('list-title').textContent = filter.label;
+  document.getElementById('count').textContent = `${list.length}곳`;
+  document.getElementById('rows').innerHTML = list.length ? list.map(([k, s]) => {
+    const n = N[k] || {};
+    const shown = s.iss.filter(i => lv === 'info' ? true : lv ? i[1] === lv : i[1] !== 'info');
+    return `<tr class="row" data-k="${k}"><td class="muted">${esc(s.id)}</td><td>${esc(n.n || k)}</td><td class="hide-m">${esc(n.p)} ${esc(n.c)}</td>
+      <td><span class="chip ${STC[s.st]}">${esc(s.st)}</span></td>
+      <td><ul class="iss">${shown.slice(0, 4).map(i => `<li class="${i[4] ? 'ack' : ''}"><span class="lv ${i[1]}">${LVNAME[i[1]]}</span> ${esc(i[3])}</li>`).join('')}${shown.length > 4 ? `<li class="muted">외 ${shown.length - 4}건</li>` : ''}</ul></td></tr>`;
+  }).join('') : '<tr><td colspan="5" class="empty">해당 현장이 없습니다.</td></tr>';
+  document.querySelectorAll('#rows tr.row').forEach(tr => tr.onclick = () => openSite(tr.dataset.k));
+}
+
+function ackSnippet(k, code) {
+  const today = new Date().toLocaleDateString('sv-SE');
+  return `"${k}:${code}": "${today} 확인 — (확인한 근거를 적으세요)"`;
+}
+
+function openSite(k) {
+  const s = QUALITY.sites[k], n = names()[k] || {};
+  document.getElementById('dlg-t').textContent = `${n.n || k} (${s.id})`;
+  document.getElementById('dlg-b').innerHTML = `
+    <div class="kv"><div>검증 상태</div><div><span class="chip ${STC[s.st]}">${esc(s.st)}</span></div>
+      <div>지역</div><div>${esc(n.p)} ${esc(n.c)}</div><div>마지막 수정</div><div>${esc(s.last || '—')}</div></div>
+    <table><thead><tr><th>수준</th><th>항목</th><th>원인</th><th>처리</th></tr></thead><tbody>
+    ${s.iss.map(i => `<tr><td><span class="lv ${i[1]}">${LVNAME[i[1]]}</span></td><td>${esc(i[2])}</td><td>${esc(i[3])}${i[4] ? `<div class="muted">관리자 확인: ${esc(i[4])}</div>` : ''}</td>
+      <td>${i[4] || i[1] === 'info' ? '' : `<button class="btn" data-snip="${esc(ackSnippet(k, i[0]))}">확인 처리</button>`}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">문제 없음</td></tr>'}
+    </tbody></table>
+    <p class="muted" style="margin-top:12px">관리자 확인·수정 방법(웹 화면은 공개 페이지라 직접 저장하지 않고 GitHub에서 기록을 남깁니다)<br>
+      ① 값이 틀렸으면 → <a href="${SITE_EDIT}" target="_blank" rel="noopener">착공현황 데이터 고치기(GitHub)</a>에서 No.${k.slice(1)} 줄을 근거와 함께 수정<br>
+      ② 맞는 값인데 표시만 남았으면 → 「확인 처리」를 누르면 기록할 한 줄이 복사되고 <a href="${REVIEW_EDIT}" target="_blank" rel="noopener">data/review.json</a>이 열립니다. "ack" 안에 붙여 넣고 저장(Commit)하면 다음 점검부터 상태 계산에서 빠집니다.</p>
+    <pre id="snip" hidden></pre>`;
+  document.querySelectorAll('#dlg-b [data-snip]').forEach(b => b.onclick = () => copyAndOpen(b.dataset.snip));
+  dlg.showModal();
+}
+
+function copyAndOpen(text) {
+  const pre = document.getElementById('snip');
+  if (pre) { pre.hidden = false; pre.textContent = text; }
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).catch(() => {}).finally(() => window.open(REVIEW_EDIT, '_blank', 'noopener'));
+}
+
+function renderDups(N) {
+  const el = document.getElementById('dups');
+  el.innerHTML = QUALITY.dups.length ? QUALITY.dups.map(d => {
+    const a = N['A' + d.a] || {}, b = N['A' + d.b] || {};
+    const same = `"${d.pair}": "same"`, diff = `"${d.pair}": "different"`;
+    return `<tr><td>No.${d.a} ${esc(a.n)}<br>No.${d.b} ${esc(b.n)}</td><td><span class="chip ${d.class === '동일 현장 확정' ? 'fail' : 'need'}">${esc(d.class)}</span></td>
+      <td>${d.score}</td><td class="muted">${esc(d.why.join(', '))}</td>
+      <td><button class="btn" data-snip='${esc(diff)}'>다른 현장</button> <button class="btn" data-snip='${esc(same)}'>같은 현장</button></td></tr>`;
+  }).join('') : '<tr><td colspan="5" class="empty">중복 확정·의심 현장이 없습니다.</td></tr>';
+  el.querySelectorAll('[data-snip]').forEach(b => b.onclick = () => {
+    alert('기록할 한 줄을 복사했습니다. 열리는 data/review.json 의 "dup" 안에 붙여 넣고 저장(Commit)하세요.\n같은 현장이면 착공현황 데이터에서 한 줄을 지우는 것도 함께 해야 합니다.\n\n' + b.dataset.snip);
+    copyAndOpen(b.dataset.snip);
+  });
+}
+
+function renderFails() {
+  const el = document.getElementById('fails');
+  if (QUALITY.collect == null) { el.innerHTML = '<tr><td colspan="4" class="empty">이번 점검에서는 조회하지 않았습니다(GitHub 조회 실패 또는 로컬 실행).</td></tr>'; return; }
+  el.innerHTML = QUALITY.collect.length ? QUALITY.collect.map(f =>
+    `<tr><td>${esc(f.workflow)}</td><td>${esc(f.at)}</td><td>${f.retried_ok ? '<span class="chip ok">복구됨</span>' : '<span class="chip fail">미복구</span>'}</td>
+     <td><a href="${esc(f.url)}" target="_blank" rel="noopener">실행 기록</a></td></tr>`).join('') : '<tr><td colspan="4" class="empty">최근 7일 실패 없음</td></tr>';
+}
+
+function renderRules() {
+  const cnt = {};
+  Object.values(QUALITY.sites).forEach(s => s.iss.forEach(i => { if (!i[4]) cnt[i[0]] = (cnt[i[0]] || 0) + 1; }));
+  document.getElementById('rules').innerHTML = Object.entries(QUALITY.rules).map(([code, [lv, msg]]) =>
+    `<tr class="${cnt[code] ? 'row' : ''}" data-code="${code}"><td class="muted">${code}</td><td><span class="lv ${lv}">${LVNAME[lv]}</span></td><td>${esc(msg)}</td><td>${cnt[code] || 0}</td></tr>`).join('');
+  document.querySelectorAll('#rules tr.row').forEach(tr => tr.onclick = () => {
+    filter = { key: 'rule', code: tr.dataset.code, label: `규칙 ${tr.dataset.code} 해당 현장` };
+    document.getElementById('lv').value = 'info';
+    renderRows();
+    document.getElementById('list-title').scrollIntoView({ behavior: 'smooth' });
+  });
+}
+init();
+</script>
+</body>
+</html>
