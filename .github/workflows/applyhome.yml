@@ -30,6 +30,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: 의존성 설치
+        run: python -m pip install --upgrade pip openpyxl
+
       - name: 청약홈 공고 ↔ 사이트 목록 대조
         id: check
         run: |
