@@ -41,7 +41,7 @@ class Rules(unittest.TestCase):
 
     def test_required_and_bad_value(self):
         self.assertIn('A1_required', codes(rules.check_apt(apt(name=''), T)))
-        self.assertIn('A2_bad_value', codes(rules.check_apt(apt(province='서울'), T)))
+        self.assertIn('A2_bad_value', codes(rules.check_apt(apt(province='역삼'), T)))
         self.assertIn('A2_bad_value', codes(rules.check_apt(apt(status='완료'), T)))
 
     def test_date_logic(self):
