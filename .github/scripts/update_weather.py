@@ -737,11 +737,3 @@ if __name__ == '__main__':
                 print(f'::warning::{job.__doc__}: {type(e).__name__}: {e}')
     if err:
         soft_fail(err)
-```[cite: 1, 6]
-
----
-
-### 3. 적용 후 바로 확인할 것
-1. `.github/scripts/update_weather.py`와 `.github/workflows/weather.yml`을 `main` 브랜치에 커밋·푸시합니다[cite: 4, 6].
-2. GitHub **Actions** 탭에서 워크플로우를 실행한 뒤 로그에 `DSSP-IF-00183 수신: 원본 ...건`이 찍히는지 확인합니다[cite: 1, 4].
-3. 만약 로그에 `DSSP-IF-00183 수신: 원본 0건`으로 나오면 응답 최상위 배열 키 이름(`body`, `data`, `list`, `items` 외 다른 키)이 다를 수 있으니, 그 로그 한 줄만 보여 주시면 바로 맞춰 드리겠습니다[cite: 1].
