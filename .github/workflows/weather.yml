@@ -56,3 +56,9 @@ jobs:
             sleep 5
           done
           exit 1
+```[cite: 1, 2, 3, 4]
+
+### 반영 후 확인 방법
+1. `.github/workflows/weather.yml`을 위 코드로 커밋·푸시합니다[cite: 2, 4].
+2. **Actions** 탭에서 `영업소 권역 날씨 갱신` 워크플로우를 실행(`Run workflow`)합니다[cite: 2].
+3. 실행 로그에서 `DSSP-IF-00183 수신:`과 `weather-data.js` / `weather/data` 갱신 결과가 어떻게 출력되는지 확인해 보세요[cite: 2, 4].
