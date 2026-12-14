@@ -14,7 +14,7 @@
   <title>마케팅팀</title>
   <link rel="stylesheet" href="./assets/brand.css">
   <style>
-    /* ── 설치 버튼 (브랜드 카드 스타일 위에 얹는 유틸리티) ── */
+    /* ── 설치 버튼 ── */
     #install-btn{
       position:fixed;top:max(16px,env(safe-area-inset-top));right:16px;
       background:var(--accent-bg);border:.5px solid var(--border2);
@@ -24,7 +24,6 @@
     }
     #install-btn:hover{background:rgba(0,135,90,0.26)}
 
-    /* ── 첫 화면 (2026-10 시안): 왼쪽 위 CI·제목, 화면 폭 가득 영업소 알약 6개, 가운데 유리 느낌 카드 3개 ── */
     body{background:var(--bg)}
     .page-wrap{
       max-width:none;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
@@ -36,23 +35,50 @@
       font-size:clamp(28px,3.4vw,44px);font-weight:700;letter-spacing:-.02em;line-height:1.25;
       margin-top:clamp(18px,3.5vh,30px);color:var(--text);word-break:keep-all;
     }
-
-    /* 영업소 칸은 오른쪽 위 배경 CI(brand.css .brand-logo: top 6%, 폭 min(42vw,520px), 높이 = 폭×0.455) 아래에서 시작 */
     .hero-head{min-height:calc(6vh + min(42vw,520px) * 0.455 + 6px - clamp(24px,4.5vh,40px))}
-    .office-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(10px,1.4vw,20px);margin-top:clamp(44px,8vh,80px)}   /* CI 아래 여백(2026-11 조금 내림) */
-    .office-chip{
-      display:flex;align-items:center;justify-content:center;
-      height:clamp(48px,7.5vh,60px);padding:0 10px;border-radius:10px;
-      background:var(--bg2);border:1px solid var(--border);border-top:2px solid var(--brand);
-      font-size:clamp(14px,1.2vw,16px);font-weight:600;color:var(--text);white-space:nowrap;
-    }
 
+    /* ── 도·권역별 날씨 카드 그리드 ── */
+    .region-weather-section{margin-top:clamp(32px,5vh,56px)}
+    .region-cards{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:clamp(12px,1.5vw,20px);
+    }
+    .region-wx-card{
+      padding:14px 16px;border-radius:12px;
+      background:var(--bg2);border:1px solid var(--border);border-top:2px solid var(--brand);
+      display:flex;flex-direction:column;gap:10px;
+    }
+    .region-wx-head{
+      display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+      border-bottom:1px solid var(--border);padding-bottom:8px;
+    }
+    .region-wx-title{font-size:15px;font-weight:700;color:var(--text);word-break:keep-all}
+    .region-wx-sub{font-size:12px;color:var(--text2);white-space:nowrap}
+
+    .wx-days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    .wx-d{
+      display:flex;flex-direction:column;align-items:center;gap:2px;
+      padding:6px 2px;border-radius:8px;background:rgba(255,255,255,0.02);text-align:center
+    }
+    .wx-l{font-size:11.5px;color:var(--text2);white-space:nowrap}
+    .wx-i{font-size:clamp(17px,1.5vw,21px);line-height:1.25}
+    .wx-t{font-size:12.5px;font-weight:600;line-height:1.25;color:var(--text);white-space:nowrap}
+    .wx-t span{display:block;font-size:11.5px;font-weight:400;color:var(--text3)}
+    .wx-p{font-size:10.5px;color:#7FB8E6;white-space:nowrap}
+    .wx-p.dry{color:var(--text3)}
+    .weather-note{margin-top:8px;font-size:11.5px;color:var(--text3);text-align:right}
+
+    /* ── 하단 메뉴 카드 ── */
     .nav-grid{
       width:100%;max-width:min(82%,1400px);margin:auto;padding-top:36px;
-      grid-template-columns:repeat(var(--nav-cols,4),1fr);gap:clamp(14px,2vw,28px);   /* --nav-cols: 보이는 메뉴 수에 맞춰 아래 스크립트가 정함 */
+      grid-template-columns:repeat(var(--nav-cols,4),1fr);gap:clamp(14px,2vw,28px);
     }
-    @media(max-width:1100px){.nav-grid{grid-template-columns:repeat(2,1fr)}}
-    @media(min-width:1101px){.nav-grid.five{max-width:min(94%,1560px)}}   /* 메뉴 5칸일 때 조금 넓게 */
+    @media(max-width:1100px){
+      .nav-grid{grid-template-columns:repeat(2,1fr)}
+      .region-cards{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(min-width:1101px){.nav-grid.five{max-width:min(94%,1560px)}}
     .nav-card-title{word-break:keep-all}
     .nav-card{
       display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;
@@ -71,99 +97,11 @@
       background:transparent;border:1px solid var(--border);color:var(--accent);
     }
 
-    /* 영업소 칸 아래 권역 날씨(기상청 단기예보, weather-data.js) — 영업소 칸과 같은 열에 오늘~글피 */
-    .weather-row{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(10px,1.4vw,20px);margin-top:10px}
-    .wx{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:8px 4px 7px;border-radius:10px;
-      background:var(--bg2);border:1px solid var(--border)}
-    .wx-d{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;text-align:center}
-    .wx-l{font-size:11.5px;color:var(--text2);white-space:nowrap}
-    .wx-i{font-size:clamp(16px,1.5vw,20px);line-height:1.25}
-    .wx-t{font-size:12.5px;font-weight:600;line-height:1.25;color:var(--text);white-space:nowrap}   /* 최고 위·최저 아래(좁은 화면에서도 안 겹치게) */
-    .wx-t span{display:block;font-size:11.5px;font-weight:400;color:var(--text3)}
-    .wx-p{font-size:10px;color:#7FB8E6;white-space:nowrap;letter-spacing:-.02em}
-    .wx-p.dry{color:var(--text3)}
-    .weather-note{margin-top:6px;font-size:11.5px;color:var(--text3);text-align:right}
-
-    @media(max-width:900px){
+    @media(max-width:720px){
       .hero-head{min-height:0}
-      .office-chips{grid-template-columns:repeat(3,1fr)}
-      .weather-row{grid-template-columns:repeat(3,1fr)}
-      /* 좁은 화면: 영업소 칸 바로 아래에 그 영업소 날씨(3칸씩 — 영업소 줄, 날씨 줄 번갈아) */
-      .office-wx{display:grid;grid-template-columns:repeat(3,1fr);column-gap:clamp(10px,1.4vw,20px);row-gap:6px;margin-top:clamp(30px,5.5vh,48px)}
-      .office-wx>.office-chips,.office-wx>.weather-row{display:contents}
-      .office-wx>.weather-row[hidden]{display:none}
-      .office-wx:not(:has(.office-chip)){display:none}   /* 고객사용(영업소 칸 없음)에선 빈 칸 안 남게 */
-      .office-wx .office-chip:nth-child(1){grid-area:1/1;margin-top:0px}
-      .office-wx .weather-row>:nth-child(1){grid-area:2/1}
-      .office-wx .office-chip:nth-child(2){grid-area:1/2;margin-top:0px}
-      .office-wx .weather-row>:nth-child(2){grid-area:2/2}
-      .office-wx .office-chip:nth-child(3){grid-area:1/3;margin-top:0px}
-      .office-wx .weather-row>:nth-child(3){grid-area:2/3}
-      .office-wx .office-chip:nth-child(4){grid-area:3/1;margin-top:8px}
-      .office-wx .weather-row>:nth-child(4){grid-area:4/1}
-      .office-wx .office-chip:nth-child(5){grid-area:3/2;margin-top:8px}
-      .office-wx .weather-row>:nth-child(5){grid-area:4/2}
-      .office-wx .office-chip:nth-child(6){grid-area:3/3;margin-top:8px}
-      .office-wx .weather-row>:nth-child(6){grid-area:4/3}
-      .office-wx .office-chip:nth-child(7){grid-area:5/1;margin-top:8px}
-      .office-wx .weather-row>:nth-child(7){grid-area:6/1}
-      .office-wx .office-chip:nth-child(8){grid-area:5/2;margin-top:8px}
-      .office-wx .weather-row>:nth-child(8){grid-area:6/2}
-      .office-wx .office-chip:nth-child(9){grid-area:5/3;margin-top:8px}
-      .office-wx .weather-row>:nth-child(9){grid-area:6/3}
-      .office-wx .office-chip:nth-child(10){grid-area:7/1;margin-top:8px}
-      .office-wx .weather-row>:nth-child(10){grid-area:8/1}
-      .office-wx .office-chip:nth-child(11){grid-area:7/2;margin-top:8px}
-      .office-wx .weather-row>:nth-child(11){grid-area:8/2}
-      .office-wx .office-chip:nth-child(12){grid-area:7/3;margin-top:8px}
-      .office-wx .weather-row>:nth-child(12){grid-area:8/3}
-      .office-wx .office-chip:nth-child(13){grid-area:9/1;margin-top:8px}
-      .office-wx .weather-row>:nth-child(13){grid-area:10/1}
-      .office-wx .office-chip:nth-child(14){grid-area:9/2;margin-top:8px}
-      .office-wx .weather-row>:nth-child(14){grid-area:10/2}
-      .office-wx .office-chip:nth-child(15){grid-area:9/3;margin-top:8px}
-      .office-wx .weather-row>:nth-child(15){grid-area:10/3}
-      .office-wx .office-chip:nth-child(16){grid-area:11/1;margin-top:8px}
-      .office-wx .weather-row>:nth-child(16){grid-area:12/1}
+      .region-cards{grid-template-columns:1fr}
       .nav-grid{grid-template-columns:1fr;max-width:520px}
       .nav-card{min-height:0;padding:26px 20px}
-    }
-    @media(max-width:420px){
-      .office-chips{grid-template-columns:repeat(2,1fr)}
-      .weather-row{grid-template-columns:repeat(2,1fr)}
-      .office-wx{grid-template-columns:repeat(2,1fr)}   /* 2칸씩: 영업소 2개 → 날씨 2개 → … */
-      .office-wx .office-chip:nth-child(1){grid-area:1/1;margin-top:0px}
-      .office-wx .weather-row>:nth-child(1){grid-area:2/1}
-      .office-wx .office-chip:nth-child(2){grid-area:1/2;margin-top:0px}
-      .office-wx .weather-row>:nth-child(2){grid-area:2/2}
-      .office-wx .office-chip:nth-child(3){grid-area:3/1;margin-top:8px}
-      .office-wx .weather-row>:nth-child(3){grid-area:4/1}
-      .office-wx .office-chip:nth-child(4){grid-area:3/2;margin-top:8px}
-      .office-wx .weather-row>:nth-child(4){grid-area:4/2}
-      .office-wx .office-chip:nth-child(5){grid-area:5/1;margin-top:8px}
-      .office-wx .weather-row>:nth-child(5){grid-area:6/1}
-      .office-wx .office-chip:nth-child(6){grid-area:5/2;margin-top:8px}
-      .office-wx .weather-row>:nth-child(6){grid-area:6/2}
-      .office-wx .office-chip:nth-child(7){grid-area:7/1;margin-top:8px}
-      .office-wx .weather-row>:nth-child(7){grid-area:8/1}
-      .office-wx .office-chip:nth-child(8){grid-area:7/2;margin-top:8px}
-      .office-wx .weather-row>:nth-child(8){grid-area:8/2}
-      .office-wx .office-chip:nth-child(9){grid-area:9/1;margin-top:8px}
-      .office-wx .weather-row>:nth-child(9){grid-area:10/1}
-      .office-wx .office-chip:nth-child(10){grid-area:9/2;margin-top:8px}
-      .office-wx .weather-row>:nth-child(10){grid-area:10/2}
-      .office-wx .office-chip:nth-child(11){grid-area:11/1;margin-top:8px}
-      .office-wx .weather-row>:nth-child(11){grid-area:12/1}
-      .office-wx .office-chip:nth-child(12){grid-area:11/2;margin-top:8px}
-      .office-wx .weather-row>:nth-child(12){grid-area:12/2}
-      .office-wx .office-chip:nth-child(13){grid-area:13/1;margin-top:8px}
-      .office-wx .weather-row>:nth-child(13){grid-area:14/1}
-      .office-wx .office-chip:nth-child(14){grid-area:13/2;margin-top:8px}
-      .office-wx .weather-row>:nth-child(14){grid-area:14/2}
-      .office-wx .office-chip:nth-child(15){grid-area:15/1;margin-top:8px}
-      .office-wx .weather-row>:nth-child(15){grid-area:16/1}
-      .office-wx .office-chip:nth-child(16){grid-area:15/2;margin-top:8px}
-      .office-wx .weather-row>:nth-child(16){grid-area:16/2}
     }
   </style>
 </head>
@@ -182,28 +120,11 @@
       <img class="hero-ci" src="./assets/halla_ci.png" alt="HALLA CEMENT">
       <div class="hero-title">마케팅팀 정보 조회 시스템</div>
     </div>
-    <div class="office-wx">
-    <div class="office-chips">
-      <span class="office-chip">서울 영업소</span>
-      <span class="office-chip">부산 영업소</span>
-      <span class="office-chip">대구 영업소</span>
-      <span class="office-chip">인천 영업소</span>
-      <span class="office-chip">대전 영업소</span>
-      <span class="office-chip">울산 영업소</span>
-      <span class="office-chip">세종 영업소</span>
-      <span class="office-chip">경기 영업소</span>
-      <span class="office-chip">강원 영업소</span>
-      <span class="office-chip">충북 영업소</span>
-      <span class="office-chip">충남 영업소</span>
-      <span class="office-chip">전북 영업소</span>
-      <span class="office-chip">전남광주 영업소</span>
-      <span class="office-chip">경북 영업소</span>
-      <span class="office-chip">경남 영업소</span>
-      <span class="office-chip">제주 영업소</span>
-    </div>
-    <div class="weather-row" id="weather-row" hidden></div>
-    </div>
-    <div class="weather-note" id="weather-note" hidden></div>
+
+    <section class="region-weather-section" aria-label="도·권역별 날씨">
+      <div class="region-cards" id="region-cards" hidden></div>
+      <div class="weather-note" id="weather-note" hidden></div>
+    </section>
   </div>
 
   <div class="nav-grid">
@@ -233,34 +154,82 @@
     </a>
   </div>
 
-
   <div class="biz-info" style="margin:28px auto 0;padding:14px 16px 24px;max-width:960px;text-align:center;font-size:11.5px;line-height:1.7;color:#8898AA;word-break:keep-all">한라시멘트주식회사 · 대표자 임경태, 황석용(각자대표) · 사업자등록번호 226-81-22191<br>본점·사업장: 강원특별자치도 강릉시 옥계면 산계길 225</div>
 </div>
 
-<!-- 자동 갱신되는 자료 파일은 브라우저가 옛 파일을 계속 쓰지 않도록 10분 단위 주소로 받음 -->
 <script>document.write('<script src="./weather-data.js?t=' + Math.floor(Date.now() / 600000) + '"><\/script>');</script>
 <script>
-/* 영업소 권역 날씨 — 영업소 칸 순서대로 한 칸씩(자료가 없으면 줄 전체를 숨김) */
 (function () {
-  if (typeof WEATHER === 'undefined' || !WEATHER || !WEATHER.regions) return;
-  const row = document.getElementById('weather-row'), note = document.getElementById('weather-note');
-  const by = Object.fromEntries(WEATHER.regions.map(r => [r.office, r]));
-  const t = v => v == null ? '-' : v + '°';
-  row.innerHTML = [...document.querySelectorAll('.office-chip')].map(chip => {
-    const r = by[chip.textContent.replace(/\s*영업소\s*$/, '').trim()];
-    if (!r) return '<div></div>';
-    return `<div class="wx" title="${r.city} 기준">` + r.days.map(d => `
-      <div class="wx-d" title="${d.date} ${d.wx}">
-        <div class="wx-l">${d.label}</div><div class="wx-i">${d.icon}</div>
-        <div class="wx-t">${t(d.tmax)}<span>${t(d.tmin)}</span></div>
-        <div class="wx-p${(d.pop || 0) < 30 ? ' dry' : ''}">${d.pop == null ? '' : '☂' + d.pop + '%'}</div>
-      </div>`).join('') + '</div>';
-  }).join('');
-  note.textContent = `날씨: ${WEATHER.source} ${WEATHER.base} 발표 · 영업소 대표 도시(${WEATHER.regions.map(r => r.city).join('·')}) · 최고/최저기온, ☂ 강수확률`;
-  row.hidden = false; note.hidden = false;
-  document.getElementById('weather-card').hidden = false;      // 날씨 자료가 있을 때만 메뉴 표시
+  if (typeof WEATHER === 'undefined' || !WEATHER || !Array.isArray(WEATHER.regions) || !WEATHER.regions.length) return;
+
+  const GROUPS = [
+    { title: '수도권', offices: ['서울', '인천', '경기'] },
+    { title: '강원도', offices: ['강원'] },
+    { title: '충청권', offices: ['대전', '세종', '충북', '충남'] },
+    { title: '호남권', offices: ['전북', '전남광주'] },
+    { title: '영남권', offices: ['부산', '대구', '울산', '경북', '경남'] },
+    { title: '제주도', offices: ['제주'] }
+  ];
+
+  const normalizeOffice = name => String(name || '').replace(/\s*영업소\s*$/, '').trim();
+  const byOffice = new Map(WEATHER.regions.map(r => [normalizeOffice(r.office), r]));
+  const fmtTemp = v => (v == null || v === '' ? '-' : `${v}°`);
+
+  const pickRepresentative = groupOffices => {
+    for (const name of groupOffices) {
+      if (byOffice.has(name)) return byOffice.get(name);
+    }
+    return null;
+  };
+
+  const cardsEl = document.getElementById('region-cards');
+  const noteEl = document.getElementById('weather-note');
+  const html = [];
+
+  for (const grp of GROUPS) {
+    const rep = pickRepresentative(grp.offices);
+    if (!rep || !Array.isArray(rep.days) || !rep.days.length) continue;
+
+    const citiesLabel = grp.offices
+      .map(name => byOffice.get(name)?.city || name)
+      .filter((v, i, arr) => v && arr.indexOf(v) === i)
+      .join(' · ');
+
+    const daysHtml = rep.days.slice(0, 4).map(d => {
+      const pop = d.pop == null ? '' : `☂${d.pop}%`;
+      const dryClass = (d.pop || 0) < 30 ? ' dry' : '';
+      return `
+        <div class="wx-d" title="${d.date || ''} ${d.wx || ''}">
+          <div class="wx-l">${d.label || ''}</div>
+          <div class="wx-i">${d.icon || '☁️'}</div>
+          <div class="wx-t">${fmtTemp(d.tmax)}<span>${fmtTemp(d.tmin)}</span></div>
+          <div class="wx-p${dryClass}">${pop}</div>
+        </div>
+      `;
+    }).join('');
+
+    html.push(`
+      <article class="region-wx-card" title="${grp.title} (${citiesLabel})">
+        <div class="region-wx-head">
+          <div class="region-wx-title">${grp.title}</div>
+          <div class="region-wx-sub">${rep.city || ''} 기준</div>
+        </div>
+        <div class="wx-days">${daysHtml}</div>
+      </article>
+    `);
+  }
+
+  if (!html.length) return;
+  cardsEl.innerHTML = html.join('');
+  cardsEl.hidden = false;
+
+  noteEl.textContent = `날씨: ${WEATHER.source || ''} ${WEATHER.base || ''} 발표 · 도·권역 대표 도시 기준 · 최고/최저기온, ☂ 강수확률`;
+  noteEl.hidden = false;
+
+  const weatherCard = document.getElementById('weather-card');
+  if (weatherCard) weatherCard.hidden = false;
 })();
-/* 메뉴 칸 수: 보이는 메뉴가 5개면 한 줄 5칸, 6개 이상이면 3칸씩 두 줄, 그 외 4칸(좁은 화면은 CSS가 2칸·1칸) */
+
 (function () {
   const grid = document.querySelector('.nav-grid');
   if (!grid) return;
@@ -274,18 +243,12 @@
 })();
 </script>
 <script>
-/* ═══════════════════════════════════════════════════════════════
-   서비스워커 등록
-═══════════════════════════════════════════════════════════════ */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
   });
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   PWA 설치 프롬프트
-═══════════════════════════════════════════════════════════════ */
 let deferredPrompt = null;
 const installBtn = document.getElementById('install-btn');
 
@@ -310,3 +273,17 @@ window.addEventListener('appinstalled', () => {
 </script>
 </body>
 </html>
+```[cite: 6]
+
+---
+
+### 3. 반영 후 확인 사항
+1. `index.html`을 커밋·푸시한 뒤 메인 페이지를 새로고침합니다[cite: 6].
+2. `수도권`, `강원도`, `충청권`, `호남권`, `영남권`, `제주도` 카드가 각각 제목과 기준 도시와 함께 나뉘어 표시되는지 확인합니다[cite: 6].
+3. 만약 카드 안에 대표 1개 도시가 아니라 **해당 권역에 속한 도시별 기온을 나란히 같이 보고 싶으시다면** 알려 주세요. 권역 카드 내부 레이아웃도 바로 맞춰 드릴 수 있습니다[cite: 6].
+
+<ElicitationsGroup message="원하시는 다음 작업이 있다면 바로 선택해 주세요:">
+  <Elicitation label="권역 내 도시별 병기" query="도·권역 카드 안에 대표 도시 한 곳 말고 해당 권역 도시들 기온도 함께 보이게 바꿔줘."/>
+  <Elicitation label="영남지사 카드 강조" query="영남지사 관련 권역 카드를 먼저 보이거나 강조 표시하도록 수정해줘."/>
+  <Elicitation label="하위 날씨 화면 점검" query="메인 페이지 외에 weather/index.html 화면과 데이터 연결도 문제 없는지 확인해줘."/>
+</ElicitationsGroup>
