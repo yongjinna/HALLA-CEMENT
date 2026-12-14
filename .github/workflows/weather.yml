@@ -33,6 +33,7 @@ jobs:
       - name: 기상청 단기예보로 weather-data.js 갱신
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          SAFETYDATA_WEATHER_KEY: ${{ secrets.SAFETYDATA_WEATHER_KEY }}
         run: python .github/scripts/update_weather.py
 
       - name: 변경 시 커밋·푸시
@@ -55,4 +56,3 @@ jobs:
             sleep 5
           done
           exit 1
-
