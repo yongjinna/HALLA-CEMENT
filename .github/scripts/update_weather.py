@@ -1,14 +1,7 @@
-"""영업소 권역 날씨(weather-data.js) 갱신 — GitHub Actions(weather.yml)에서 매시간 실행(예보 내용이 바뀔 때만 커밋).
+"""영업소 권역 날씨(weather-data.js) 및 전국 날씨 화면(weather/data/) 갱신.
 
-기상청 단기예보(공공데이터포털 「기상청_단기예보 ((구)_동네예보) 조회서비스」 getVilageFcst)에서
-영업소별 대표 도시의 오늘~글피(최대 4일) 최저·최고기온, 하늘상태, 비·눈(강수형태), 강수확률을 하루 단위로 요약한다.
-
-전국 날씨 화면(weather/index.html)용 자료도 함께 만든다(weather/data/, 지역 목록 regions.json 기준 — 격자 약 230곳):
-  fc/{시도코드}.json             시간대별 예보(단기예보 새 발표가 나올 때만, 하루 8번 × 격자 수)
-  obs/{YYYY-MM}/{시도코드}.json  매시간 관측(초단기실황 getUltraSrtNcst) — 3시간마다 지난 22시간 빈 칸 채움(하루 약 24 × 격자 수)
-  daily/{지점번호}.json          지난 날씨 일자료(「기상청_지상(종관, ASOS) 일자료 조회서비스」, 2021-01-01부터 어제까지,
-                                 2026-11-17 사용자 활용신청 완료). 실패해도 경고만 남기고 화면 예보 갱신은 계속.
-  공공데이터포털 하루 호출 한도(기능별 1만 건) 안: 예보 약 1,840 · 관측 약 5,520 · ASOS 약 90건/일.
+- 기상청 공공데이터포털 API(DATA_GO_KR_KEY)와 행정안전부_날씨정보 DSSP-IF-00183(SAFETYDATA_WEATHER_KEY)을 지원한다.
+- DSSP-IF-00183은 일일 호출량 한도를 보호하기 위해 한 번에 많은 행(numOfRows=500)을 조회해 시·군·구별로 매핑한다.
 
   python .github/scripts/update_weather.py
 """
@@ -63,12 +56,14 @@ def latest_base(now):
 
 
 class NoData(RuntimeError):
-    """해당 발표 자료가 아직 없음(기상청 resultCode 03)"""
+    """해당 발표 자료가 아직 없음"""
 
 
 def fetch(key, nx, ny, base_date, base_time, api=API, rows=1500, tries=4):
-    return call(api, {'serviceKey': key, 'pageNo': 1, 'numOfRows': rows, 'dataType': 'JSON',
-                      'base_date': base_date, 'base_time': base_time, 'nx': nx, 'ny': ny}, tries)
+    return call(api, {
+        'serviceKey': key, 'pageNo': 1, 'numOfRows': rows, 'dataType': 'JSON',
+        'base_date': base_date, 'base_time': base_time, 'nx': nx, 'ny': ny
+    }, tries)
 
 
 def call(api, params, tries=4):
@@ -104,18 +99,28 @@ def call(api, params, tries=4):
     raise RuntimeError(f'기상청 자료를 받지 못함: {last}')
 
 
-def fetch_dssp_weather(key, extra_params=None, tries=3):
-    """행정안전부 날씨정보(DSSP-IF-00183) 호출(일일 호출 한도 보호 위해 최소 횟수 호출)"""
-    params = {'serviceKey': key}
-    if extra_params:
-        params.update(extra_params)
+def num(v):
+    try:
+        return None if v in (None, '', '-') else round(float(v), 1)
+    except (TypeError, ValueError):
+        return None
+
+
+def fetch_dssp_rows(rows_per_page=500, tries=3):
+    """DSSP-IF-00183 호출 → 시군구명 및 법정동시군구코드 기준 딕셔너리 반환."""
+    key = dssp_key()
+    if not key:
+        return {}
+    params = {'serviceKey': key, 'pageNo': 1, 'numOfRows': rows_per_page}
     url = f'{DSSP_WEATHER_API}?{urllib.parse.urlencode(params)}'
     last = None
+    payload = None
     for k in range(tries):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'halla-weather-bot/1.0'})
-            raw = urllib.request.urlopen(req, timeout=20).read().decode('utf-8')
-            return json.loads(raw)
+            raw = urllib.request.urlopen(req, timeout=25).read().decode('utf-8')
+            payload = json.loads(raw)
+            break
         except (urllib.error.URLError, OSError, ValueError) as e:
             if isinstance(e, urllib.error.HTTPError):
                 last = f'HTTP {e.code}'
@@ -125,29 +130,79 @@ def fetch_dssp_weather(key, extra_params=None, tries=3):
                 last = f'{type(e).__name__}: {e}'
             if k + 1 < tries:
                 time.sleep(3 * (k + 1))
-    raise RuntimeError(f'DSSP-IF-00183 호출 실패: {last}')
+    if payload is None:
+        print(f'::warning::DSSP-IF-00183 호출 실패: {last}')
+        return {}
+
+    raw_rows = []
+    if isinstance(payload, dict):
+        for container_key in ('body', 'data', 'list', 'items', 'result'):
+            v = payload.get(container_key)
+            if isinstance(v, list):
+                raw_rows = v
+                break
+            if isinstance(v, dict):
+                for sub_key in ('item', 'items', 'list', 'data'):
+                    if isinstance(v.get(sub_key), list):
+                        raw_rows = v[sub_key]
+                        break
+                if raw_rows:
+                    break
+
+    by_place = {}
+    for r in raw_rows:
+        if not isinstance(r, dict):
+            continue
+        cd = str(r.get('STDG_SGG_CD') or '').strip()
+        nm = str(r.get('SGG_NM') or '').strip()
+        sky_code = str(r.get('SKY_STTS') or '').strip()
+        wx_label, icon = {'1': ('맑음', '☀️'), '3': ('구름많음', '⛅'), '4': ('흐림', '☁️')}.get(sky_code, ('흐림', '☁️'))
+        rain_1h = num(r.get('N1HR_RN'))
+        pop_val = num(r.get('POR'))
+        humi_val = num(r.get('HMTY_'))
+        temp_val = num(r.get('NOW_AIRTP'))
+        if rain_1h and rain_1h > 0:
+            wx_label, icon = '비', '🌧️'
+        rec = {
+            'code': cd,
+            'name': nm,
+            'temp': temp_val,
+            'temp_3h': num(r.get('N3HS_AIRTP')),
+            'rain_1h': rain_1h,
+            'pop': None if pop_val is None else int(pop_val),
+            'humi': None if humi_val is None else int(humi_val),
+            'sky': sky_code,
+            'wx': wx_label,
+            'icon': icon,
+        }
+        if cd:
+            by_place[cd] = rec
+        if nm:
+            by_place[nm] = rec
+            short_nm = nm.split()[-1]
+            by_place.setdefault(short_nm, rec)
+
+    print(f'DSSP-IF-00183 수신: 원본 {len(raw_rows)}건, 매핑 키 {len(by_place)}개')
+    return by_place
 
 
-def check_dssp_weather():
-    """DSSP-IF-00183 연결 상태와 응답 구조를 로그로 확인(키 값은 절대 출력하지 않음)"""
-    key = dssp_key()
-    if not key:
-        return
-    try:
-        payload = fetch_dssp_weather(key, {'numOfRows': 5, 'pageNo': 1}, tries=2)
-        if isinstance(payload, dict):
-            top_keys = list(payload.keys())[:6]
-            rows = payload.get('body') or payload.get('data') or payload.get('list') or []
-            sample_keys = list(rows[0].keys())[:10] if isinstance(rows, list) and rows and isinstance(rows[0], dict) else []
-            print(f'DSSP-IF-00183 응답 확인: keys={top_keys}, sample_fields={sample_keys}')
-        else:
-            print(f'DSSP-IF-00183 응답 확인: type={type(payload).__name__}')
-    except Exception as e:
-        print(f'::warning::DSSP-IF-00183 확인 실패: {type(e).__name__}: {e}')
+def match_dssp(dssp_map, city, code=''):
+    """도시명·행정구역코드로 DSSP-IF-00183 항목 찾기."""
+    if not dssp_map:
+        return None
+    if code and code in dssp_map:
+        return dssp_map[code]
+    for cand in (city, city.split()[-1] if city else '', (city or '').replace('시', '').replace('군', '')):
+        if cand and cand in dssp_map:
+            return dssp_map[cand]
+    for k, v in dssp_map.items():
+        if city and (city in k or k in city):
+            return v
+    return None
 
 
 def prev_base(base_date, base_time):
-    """바로 앞 발표 시각(최신 발표가 아직 안 올라왔을 때 대신 사용)"""
+    """바로 앞 발표 시각"""
     i = BASE_TIMES.index(base_time)
     if i:
         return base_date, BASE_TIMES[i - 1]
@@ -156,7 +211,7 @@ def prev_base(base_date, base_time):
 
 
 def previous_regions(today):
-    """지난번 weather-data.js의 권역 자료(오늘 날짜로 시작하는 것만)"""
+    """지난번 weather-data.js의 권역 자료"""
     try:
         t = OUT.read_text(encoding='utf-8')
         d = json.loads(t[t.index('{'):t.rindex('}') + 1])
@@ -199,20 +254,55 @@ def summarize(items, today):
             s = Counter(day_sky).most_common(1)[0][0] if day_sky else '1'
             pty, icon = {'1': ('맑음', '☀️'), '3': ('구름많음', '⛅'), '4': ('흐림', '☁️')}.get(s, ('맑음', '☀️'))
         dt = today + timedelta(days=i)
-        days.append({'date': dt.isoformat(), 'label': ['오늘', '내일', '모레', '글피'][i],
-                     'dow': DAYS[dt.weekday()], 'tmin': None if tmin is None else round(tmin),
-                     'tmax': None if tmax is None else round(tmax), 'pop': max(pops) if pops else None,
-                     'wx': pty, 'icon': icon})
+        days.append({
+            'date': dt.isoformat(), 'label': ['오늘', '내일', '모레', '글피'][i],
+            'dow': DAYS[dt.weekday()], 'tmin': None if tmin is None else round(tmin),
+            'tmax': None if tmax is None else round(tmax), 'pop': max(pops) if pops else None,
+            'wx': pty, 'icon': icon
+        })
     return days
 
 
+def build_dssp_only_regions(dssp_map, today):
+    """DATA_GO_KR_KEY가 없을 때 DSSP-IF-00183 값으로 최소 weather-data.js 생성"""
+    out = []
+    for name, city, nx, ny in REGIONS:
+        rec = match_dssp(dssp_map, city)
+        temp_i = None if not rec or rec['temp'] is None else round(rec['temp'])
+        days = [{
+            'date': today.isoformat(), 'label': '오늘', 'dow': DAYS[today.weekday()],
+            'tmin': temp_i, 'tmax': temp_i,
+            'pop': rec['pop'] if rec else None,
+            'wx': rec['wx'] if rec else '정보없음',
+            'icon': rec['icon'] if rec else '☁️',
+        }]
+        out.append({'office': name, 'city': city, 'days': days})
+    return out
+
+
 def main():
-    check_dssp_weather()
-    key = service_key()
-    if not key:
-        print('DATA_GO_KR_KEY가 없어 기상청 예보 갱신은 건너뜀')
-        return
     now = datetime.now(KST)
     today = now.date()
+    dssp_map = fetch_dssp_rows()
+    key = service_key()
+    if not key:
+        if dssp_map:
+            out = build_dssp_only_regions(dssp_map, today)
+            data = {
+                'updated': now.strftime('%Y-%m-%d %H:%M'),
+                'base': now.strftime('%m/%d %H:%M'),
+                'source': '행정안전부 날씨정보(DSSP-IF-00183)',
+                'regions': out,
+            }
+            OUT.write_text(
+                '// 영업소 권역 날씨 — .github/scripts/update_weather.py가 자동 갱신 (DSSP-IF-00183)\n'
+                'const WEATHER = ' + json.dumps(data, ensure_ascii=False, indent=1) + ';\n',
+                encoding='utf-8', newline='\n'
+            )
+            print(f'DSSP-IF-00183 기준 weather-data.js 갱신({len(out)}개 권역)')
+        else:
+            print('DATA_GO_KR_KEY와 DSSP-IF-00183 키가 모두 없어 갱신하지 않음')
+        return
+
     base_date, base_time = latest_base(now)
-    first = (today
+    first = (today.strftime('%Y%m%d'), '0200') if now.strftime('%H%M') >=
