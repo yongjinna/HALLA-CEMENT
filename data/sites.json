@@ -1,4 +1,1099 @@
 {
- "generated": "2026-12-14 08:23",
- "sites": []
+ "generated": "2026-12-14 09:02",
+ "sites": [
+  {
+   "project_id": "HALLAHUB-APT-0001",
+   "no": 1,
+   "project_name": "테스트 센트럴파크",
+   "project_type": "아파트",
+   "province": "서울",
+   "city": "강남구",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "현대건설"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2025.04",
+    "ym": "2025-04",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2028.08",
+    "ym": "2028-08",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 620,
+    "area_m2": 78000
+   },
+   "project_status": "공사중",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-APT-0002",
+   "no": 2,
+   "project_name": "테스트 더샵 레이크",
+   "project_type": "주상복합",
+   "province": "부산",
+   "city": "해운대구",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "포스코이앤씨"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2026.02",
+    "ym": "2026-02",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2029.05",
+    "ym": "2029-05",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 910,
+    "area_m2": 112000
+   },
+   "project_status": "착공임박",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "B4_imminent_past_start",
+     "level": "warn",
+     "field": "status",
+     "msg": "상태는 착공임박인데 확정 착공월이 이미 지남 — 착공 2026-02"
+    },
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-APT-0003",
+   "no": 3,
+   "project_name": "테스트 수성 포레스트",
+   "project_type": "아파트",
+   "province": "대구",
+   "city": "수성구",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "GS건설"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2025.06",
+    "ym": "2025-06",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2028.03",
+    "ym": "2028-03",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 540,
+    "area_m2": 68000
+   },
+   "project_status": "공사중",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-APT-0004",
+   "no": 4,
+   "project_name": "테스트 송도 센트럴",
+   "project_type": "아파트",
+   "province": "인천",
+   "city": "연수구",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "DL이앤씨"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2025.09",
+    "ym": "2025-09",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2028.11",
+    "ym": "2028-11",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 780,
+    "area_m2": 96000
+   },
+   "project_status": "공사중",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-APT-0005",
+   "no": 5,
+   "project_name": "테스트 둔산 자이",
+   "project_type": "주상복합",
+   "province": "대전",
+   "city": "서구",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "GS건설"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2026.01",
+    "ym": "2026-01",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2029.02",
+    "ym": "2029-02",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 480,
+    "area_m2": 59000
+   },
+   "project_status": "착공임박",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "B4_imminent_past_start",
+     "level": "warn",
+     "field": "status",
+     "msg": "상태는 착공임박인데 확정 착공월이 이미 지남 — 착공 2026-01"
+    },
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-APT-0006",
+   "no": 6,
+   "project_name": "테스트 태화강 파크",
+   "project_type": "아파트",
+   "province": "울산",
+   "city": "남구",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "롯데건설"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2025.05",
+    "ym": "2025-05",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2028.07",
+    "ym": "2028-07",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 650,
+    "area_m2": 81000
+   },
+   "project_status": "공사중",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-APT-0007",
+   "no": 7,
+   "project_name": "테스트 나성 어반",
+   "project_type": "주상복합",
+   "province": "세종",
+   "city": "세종시",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "HDC현대산업개발"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2026.03",
+    "ym": "2026-03",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2029.04",
+    "ym": "2029-04",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 420,
+    "area_m2": 53000
+   },
+   "project_status": "착공예정",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    },
+    {
+     "code": "C1_region_unmapped",
+     "level": "warn",
+     "field": "city",
+     "msg": "시·군·구 이름이 행정구역 표준 목록과 맞지 않음 — 세종시"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-APT-0008",
+   "no": 8,
+   "project_name": "테스트 판교 테크노밸리",
+   "project_type": "아파트",
+   "province": "경기",
+   "city": "성남시",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "현대엔지니어링"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2025.02",
+    "ym": "2025-02",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2028.04",
+    "ym": "2028-04",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 1120,
+    "area_m2": 145000
+   },
+   "project_status": "공사중",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-APT-0009",
+   "no": 9,
+   "project_name": "테스트 춘천 레이크뷰",
+   "project_type": "아파트",
+   "province": "강원",
+   "city": "춘천시",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "대우건설"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2026.04",
+    "ym": "2026-04",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2029.06",
+    "ym": "2029-06",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 510,
+    "area_m2": 64000
+   },
+   "project_status": "착공임박",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "B4_imminent_past_start",
+     "level": "warn",
+     "field": "status",
+     "msg": "상태는 착공임박인데 확정 착공월이 이미 지남 — 착공 2026-04"
+    },
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-APT-0010",
+   "no": 10,
+   "project_name": "테스트 오송 바이오",
+   "project_type": "아파트",
+   "province": "충북",
+   "city": "청주시",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "한화건설부문"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2025.07",
+    "ym": "2025-07",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2028.09",
+    "ym": "2028-09",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 690,
+    "area_m2": 86000
+   },
+   "project_status": "공사중",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-APT-0011",
+   "no": 11,
+   "project_name": "테스트 천안 아산역",
+   "project_type": "아파트",
+   "province": "충남",
+   "city": "천안시",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "SK에코플랜트"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2025.08",
+    "ym": "2025-08",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2028.10",
+    "ym": "2028-10",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 830,
+    "area_m2": 104000
+   },
+   "project_status": "공사중",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-APT-0012",
+   "no": 12,
+   "project_name": "테스트 전주 에코시티",
+   "project_type": "아파트",
+   "province": "전북",
+   "city": "전주시",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "중흥토건"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2026.01",
+    "ym": "2026-01",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2028.12",
+    "ym": "2028-12",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 570,
+    "area_m2": 71000
+   },
+   "project_status": "착공임박",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "B4_imminent_past_start",
+     "level": "warn",
+     "field": "status",
+     "msg": "상태는 착공임박인데 확정 착공월이 이미 지남 — 착공 2026-01"
+    },
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-APT-0013",
+   "no": 13,
+   "project_name": "테스트 광주 남구 센트럴",
+   "project_type": "아파트",
+   "province": "전남광주",
+   "city": "남구",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "호반건설"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2025.05",
+    "ym": "2025-05",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2028.05",
+    "ym": "2028-05",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 740,
+    "area_m2": 92000
+   },
+   "project_status": "공사중",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-APT-0014",
+   "no": 14,
+   "project_name": "테스트 구미 국가산단",
+   "project_type": "아파트",
+   "province": "경북",
+   "city": "구미시",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "HL디앤아이한라"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2026.02",
+    "ym": "2026-02",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2029.01",
+    "ym": "2029-01",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 460,
+    "area_m2": 57000
+   },
+   "project_status": "착공예정",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-APT-0015",
+   "no": 15,
+   "project_name": "테스트 창원 마린시티",
+   "project_type": "아파트",
+   "province": "경남",
+   "city": "창원시",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "포스코이앤씨"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2025.03",
+    "ym": "2025-03",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2028.06",
+    "ym": "2028-06",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 890,
+    "area_m2": 110000
+   },
+   "project_status": "공사중",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-APT-0016",
+   "no": 16,
+   "project_name": "테스트 제주 오션뷰",
+   "project_type": "주상복합",
+   "province": "제주",
+   "city": "제주시",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "우미건설"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2026.03",
+    "ym": "2026-03",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2029.03",
+    "ym": "2029-03",
+    "precision": "month"
+   },
+   "project_scale": {
+    "units": 390,
+    "area_m2": 49000
+   },
+   "project_status": "착공임박",
+   "source_information": {
+    "start": "manual",
+    "done": "manual",
+    "units": "manual",
+    "area": "manual",
+    "start_detail": "직접 입력",
+    "other_fields": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "확인 필요",
+   "issues": [
+    {
+     "code": "B4_imminent_past_start",
+     "level": "warn",
+     "field": "status",
+     "msg": "상태는 착공임박인데 확정 착공월이 이미 지남 — 착공 2026-03"
+    },
+    {
+     "code": "S1_no_official_source",
+     "level": "warn",
+     "field": "start",
+     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+    }
+   ]
+  },
+  {
+   "project_id": "HALLAHUB-SOC-0001",
+   "no": 1,
+   "project_name": "테스트 수도권 광역도로 확장",
+   "project_type": "도로",
+   "province": "경기",
+   "city": "성남시",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "DL이앤씨"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2025.05",
+    "ym": "2025-05",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2029.12",
+    "ym": "2029-12",
+    "precision": "month"
+   },
+   "project_scale": {
+    "value": 12.5,
+    "unit": "km",
+    "text": "연장 12.5km"
+   },
+   "project_status": "공사중",
+   "source_information": {
+    "all": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "검증 완료",
+   "issues": []
+  },
+  {
+   "project_id": "HALLAHUB-SOC-0002",
+   "no": 2,
+   "project_name": "테스트 한강 수변 교량 건설",
+   "project_type": "교량",
+   "province": "서울",
+   "city": "강동구",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "현대건설"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2025.07",
+    "ym": "2025-07",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2029.06",
+    "ym": "2029-06",
+    "precision": "month"
+   },
+   "project_scale": {
+    "value": 1.8,
+    "unit": "km",
+    "text": "연장 1.8km"
+   },
+   "project_status": "공사중",
+   "source_information": {
+    "all": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "검증 완료",
+   "issues": []
+  },
+  {
+   "project_id": "HALLAHUB-SOC-0003",
+   "no": 3,
+   "project_name": "테스트 충청내륙 철도 복선화",
+   "project_type": "철도",
+   "province": "충북",
+   "city": "청주시",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "GS건설"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2026.01",
+    "ym": "2026-01",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2031.12",
+    "ym": "2031-12",
+    "precision": "month"
+   },
+   "project_scale": {
+    "value": 18.2,
+    "unit": "km",
+    "text": "연장 18.2km"
+   },
+   "project_status": "착공임박",
+   "source_information": {
+    "all": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "검증 완료",
+   "issues": []
+  },
+  {
+   "project_id": "HALLAHUB-SOC-0004",
+   "no": 4,
+   "project_name": "테스트 부산시 동부청사 신축",
+   "project_type": "관공서",
+   "province": "부산",
+   "city": "연제구",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "대우건설"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2025.06",
+    "ym": "2025-06",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2028.08",
+    "ym": "2028-08",
+    "precision": "month"
+   },
+   "project_scale": {
+    "value": 24500,
+    "unit": "㎡",
+    "text": "연면적 24,500㎡"
+   },
+   "project_status": "공사중",
+   "source_information": {
+    "all": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "검증 완료",
+   "issues": []
+  },
+  {
+   "project_id": "HALLAHUB-SOC-0005",
+   "no": 5,
+   "project_name": "테스트 제주 복합문화 공공시설",
+   "project_type": "공공시설",
+   "province": "제주",
+   "city": "제주시",
+   "district": null,
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "developer": null,
+   "contractor": [
+    "포스코이앤씨"
+   ],
+   "approval_number": null,
+   "construction_start_date": {
+    "text": "2026.03",
+    "ym": "2026-03",
+    "precision": "month"
+   },
+   "expected_completion_date": {
+    "text": "2028.10",
+    "ym": "2028-10",
+    "precision": "month"
+   },
+   "project_scale": {
+    "value": 15200,
+    "unit": "㎡",
+    "text": "연면적 15,200㎡"
+   },
+   "project_status": "착공예정",
+   "source_information": {
+    "all": "manual"
+   },
+   "first_collected_at": null,
+   "last_collected_at": null,
+   "last_changed_at": "2026-12-14",
+   "verified_at": null,
+   "verification_status": "검증 완료",
+   "issues": []
+  }
+ ]
 }
