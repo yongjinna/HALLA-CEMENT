@@ -1,7 +1,7 @@
 // 영업소 권역 날씨 — .github/scripts/update_weather.py가 자동 갱신 (DSSP-IF-00183)
 const WEATHER = {
- "updated": "2026-12-15 23:25",
- "base": "12/15 23:25",
+ "updated": "2026-12-16 01:08",
+ "base": "12/16 01:08",
  "source": "행정안전부 날씨정보(DSSP-IF-00183)",
  "regions": [
   {
@@ -9,9 +9,9 @@ const WEATHER = {
    "city": "서울",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": null,
      "tmax": null,
      "pop": null,
@@ -25,9 +25,9 @@ const WEATHER = {
    "city": "부산",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": 11,
      "tmax": 11,
      "pop": 0,
@@ -41,9 +41,9 @@ const WEATHER = {
    "city": "대구",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": 13,
      "tmax": 13,
      "pop": 0,
@@ -57,9 +57,9 @@ const WEATHER = {
    "city": "인천",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": null,
      "tmax": null,
      "pop": null,
@@ -73,9 +73,9 @@ const WEATHER = {
    "city": "대전",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": null,
      "tmax": null,
      "pop": null,
@@ -89,9 +89,9 @@ const WEATHER = {
    "city": "울산",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": null,
      "tmax": null,
      "pop": null,
@@ -105,9 +105,9 @@ const WEATHER = {
    "city": "세종",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": 9,
      "tmax": 9,
      "pop": 0,
@@ -121,9 +121,9 @@ const WEATHER = {
    "city": "경기",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": null,
      "tmax": null,
      "pop": null,
@@ -137,9 +137,9 @@ const WEATHER = {
    "city": "강원",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": null,
      "tmax": null,
      "pop": null,
@@ -153,9 +153,9 @@ const WEATHER = {
    "city": "충북",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": null,
      "tmax": null,
      "pop": null,
@@ -169,9 +169,9 @@ const WEATHER = {
    "city": "충남",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": null,
      "tmax": null,
      "pop": null,
@@ -185,9 +185,9 @@ const WEATHER = {
    "city": "전북",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": null,
      "tmax": null,
      "pop": null,
@@ -201,9 +201,9 @@ const WEATHER = {
    "city": "전남광주",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": null,
      "tmax": null,
      "pop": null,
@@ -217,9 +217,9 @@ const WEATHER = {
    "city": "경북",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": null,
      "tmax": null,
      "pop": null,
@@ -233,9 +233,9 @@ const WEATHER = {
    "city": "경남",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": null,
      "tmax": null,
      "pop": null,
@@ -249,9 +249,9 @@ const WEATHER = {
    "city": "제주",
    "days": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-16",
      "label": "오늘",
-     "dow": "화",
+     "dow": "수",
      "tmin": 16,
      "tmax": 16,
      "pop": 0,
