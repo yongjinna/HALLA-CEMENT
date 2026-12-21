@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20 11:42",
+ "generated": "2026-12-21 11:55",
  "sites": [
   {
    "project_id": "HALLAHUB-APT-0001",
@@ -37,7 +37,7 @@
     "done": "manual",
     "units": "manual",
     "area": "manual",
-    "start_detail": "직접 입력",
+    "start_detail": "건축HUB·세움터로 정하지 못해 직접 입력한 값",
     "other_fields": "manual"
    },
    "first_collected_at": null,
@@ -50,7 +50,7 @@
      "code": "S1_no_official_source",
      "level": "warn",
      "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+     "msg": "착공월의 공식 근거 없음(직접 입력값) — 건축HUB·세움터로 정하지 못해 직접 입력한 값"
     }
    ]
   },
@@ -90,7 +90,7 @@
     "done": "manual",
     "units": "manual",
     "area": "manual",
-    "start_detail": "직접 입력",
+    "start_detail": "건축HUB·세움터로 정하지 못해 직접 입력한 값",
     "other_fields": "manual"
    },
    "first_collected_at": null,
@@ -109,7 +109,7 @@
      "code": "S1_no_official_source",
      "level": "warn",
      "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+     "msg": "착공월의 공식 근거 없음(직접 입력값) — 건축HUB·세움터로 정하지 못해 직접 입력한 값"
     }
    ]
   },
@@ -149,7 +149,7 @@
     "done": "manual",
     "units": "manual",
     "area": "manual",
-    "start_detail": "직접 입력",
+    "start_detail": "건축HUB·세움터로 정하지 못해 직접 입력한 값",
     "other_fields": "manual"
    },
    "first_collected_at": null,
@@ -162,7 +162,7 @@
      "code": "S1_no_official_source",
      "level": "warn",
      "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+     "msg": "착공월의 공식 근거 없음(직접 입력값) — 건축HUB·세움터로 정하지 못해 직접 입력한 값"
     }
    ]
   },
@@ -202,7 +202,7 @@
     "done": "manual",
     "units": "manual",
     "area": "manual",
-    "start_detail": "직접 입력",
+    "start_detail": "건축HUB·세움터로 정하지 못해 직접 입력한 값",
     "other_fields": "manual"
    },
    "first_collected_at": null,
@@ -215,7 +215,7 @@
      "code": "S1_no_official_source",
      "level": "warn",
      "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+     "msg": "착공월의 공식 근거 없음(직접 입력값) — 건축HUB·세움터로 정하지 못해 직접 입력한 값"
     }
    ]
   },
@@ -255,7 +255,7 @@
     "done": "manual",
     "units": "manual",
     "area": "manual",
-    "start_detail": "직접 입력",
+    "start_detail": "건축HUB·세움터로 정하지 못해 직접 입력한 값",
     "other_fields": "manual"
    },
    "first_collected_at": null,
@@ -274,7 +274,7 @@
      "code": "S1_no_official_source",
      "level": "warn",
      "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+     "msg": "착공월의 공식 근거 없음(직접 입력값) — 건축HUB·세움터로 정하지 못해 직접 입력한 값"
     }
    ]
   },
@@ -314,7 +314,7 @@
     "done": "manual",
     "units": "manual",
     "area": "manual",
-    "start_detail": "직접 입력",
+    "start_detail": "건축HUB·세움터로 정하지 못해 직접 입력한 값",
     "other_fields": "manual"
    },
    "first_collected_at": null,
@@ -327,7 +327,7 @@
      "code": "S1_no_official_source",
      "level": "warn",
      "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+     "msg": "착공월의 공식 근거 없음(직접 입력값) — 건축HUB·세움터로 정하지 못해 직접 입력한 값"
     }
    ]
   },
@@ -367,7 +367,7 @@
     "done": "manual",
     "units": "manual",
     "area": "manual",
-    "start_detail": "직접 입력",
+    "start_detail": "건축HUB·세움터로 정하지 못해 직접 입력한 값",
     "other_fields": "manual"
    },
    "first_collected_at": null,
@@ -380,7 +380,7 @@
      "code": "S1_no_official_source",
      "level": "warn",
      "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+     "msg": "착공월의 공식 근거 없음(직접 입력값) — 건축HUB·세움터로 정하지 못해 직접 입력한 값"
     },
     {
      "code": "C1_region_unmapped",
@@ -426,7 +426,7 @@
     "done": "manual",
     "units": "manual",
     "area": "manual",
-    "start_detail": "직접 입력",
+    "start_detail": "건축HUB·세움터로 정하지 못해 직접 입력한 값",
     "other_fields": "manual"
    },
    "first_collected_at": null,
@@ -439,7 +439,7 @@
      "code": "S1_no_official_source",
      "level": "warn",
      "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+     "msg": "착공월의 공식 근거 없음(직접 입력값) — 건축HUB·세움터로 정하지 못해 직접 입력한 값"
     }
    ]
   },
@@ -479,7 +479,7 @@
     "done": "manual",
     "units": "manual",
     "area": "manual",
-    "start_detail": "직접 입력",
+    "start_detail": "건축HUB·세움터로 정하지 못해 직접 입력한 값",
     "other_fields": "manual"
    },
    "first_collected_at": null,
@@ -498,7 +498,7 @@
      "code": "S1_no_official_source",
      "level": "warn",
      "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+     "msg": "착공월의 공식 근거 없음(직접 입력값) — 건축HUB·세움터로 정하지 못해 직접 입력한 값"
     }
    ]
   },
@@ -538,7 +538,7 @@
     "done": "manual",
     "units": "manual",
     "area": "manual",
-    "start_detail": "직접 입력",
+    "start_detail": "건축HUB·세움터로 정하지 못해 직접 입력한 값",
     "other_fields": "manual"
    },
    "first_collected_at": null,
@@ -551,7 +551,7 @@
      "code": "S1_no_official_source",
      "level": "warn",
      "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+     "msg": "착공월의 공식 근거 없음(직접 입력값) — 건축HUB·세움터로 정하지 못해 직접 입력한 값"
     }
    ]
   },
@@ -572,8 +572,8 @@
    ],
    "approval_number": null,
    "construction_start_date": {
-    "text": "2025.08",
-    "ym": "2025-08",
+    "text": "2020.08",
+    "ym": "2020-08",
     "precision": "month"
    },
    "expected_completion_date": {
@@ -583,30 +583,23 @@
    },
    "project_scale": {
     "units": 830,
-    "area_m2": 104000
+    "area_m2": 106723
    },
    "project_status": "공사중",
    "source_information": {
-    "start": "manual",
+    "start": "hub_actual",
     "done": "manual",
-    "units": "manual",
-    "area": "manual",
-    "start_detail": "직접 입력",
+    "units": "hub_planned",
+    "area": "hub_planned",
+    "start_detail": "건축HUB 주택인허가 실제착공일 2020-08-21 · 연면적 106,723㎡",
     "other_fields": "manual"
    },
    "first_collected_at": null,
-   "last_collected_at": null,
-   "last_changed_at": "2026-12-14",
+   "last_collected_at": "2026-12-21",
+   "last_changed_at": "2026-12-21",
    "verified_at": null,
-   "verification_status": "확인 필요",
-   "issues": [
-    {
-     "code": "S1_no_official_source",
-     "level": "warn",
-     "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
-    }
-   ]
+   "verification_status": "검증 완료",
+   "issues": []
   },
   {
    "project_id": "HALLAHUB-APT-0012",
@@ -644,7 +637,7 @@
     "done": "manual",
     "units": "manual",
     "area": "manual",
-    "start_detail": "직접 입력",
+    "start_detail": "건축HUB·세움터로 정하지 못해 직접 입력한 값",
     "other_fields": "manual"
    },
    "first_collected_at": null,
@@ -663,7 +656,7 @@
      "code": "S1_no_official_source",
      "level": "warn",
      "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+     "msg": "착공월의 공식 근거 없음(직접 입력값) — 건축HUB·세움터로 정하지 못해 직접 입력한 값"
     }
    ]
   },
@@ -703,7 +696,7 @@
     "done": "manual",
     "units": "manual",
     "area": "manual",
-    "start_detail": "직접 입력",
+    "start_detail": "건축HUB·세움터로 정하지 못해 직접 입력한 값",
     "other_fields": "manual"
    },
    "first_collected_at": null,
@@ -716,7 +709,7 @@
      "code": "S1_no_official_source",
      "level": "warn",
      "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+     "msg": "착공월의 공식 근거 없음(직접 입력값) — 건축HUB·세움터로 정하지 못해 직접 입력한 값"
     }
    ]
   },
@@ -756,7 +749,7 @@
     "done": "manual",
     "units": "manual",
     "area": "manual",
-    "start_detail": "직접 입력",
+    "start_detail": "건축HUB·세움터로 정하지 못해 직접 입력한 값",
     "other_fields": "manual"
    },
    "first_collected_at": null,
@@ -769,7 +762,7 @@
      "code": "S1_no_official_source",
      "level": "warn",
      "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+     "msg": "착공월의 공식 근거 없음(직접 입력값) — 건축HUB·세움터로 정하지 못해 직접 입력한 값"
     }
    ]
   },
@@ -809,7 +802,7 @@
     "done": "manual",
     "units": "manual",
     "area": "manual",
-    "start_detail": "직접 입력",
+    "start_detail": "건축HUB·세움터로 정하지 못해 직접 입력한 값",
     "other_fields": "manual"
    },
    "first_collected_at": null,
@@ -822,7 +815,7 @@
      "code": "S1_no_official_source",
      "level": "warn",
      "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+     "msg": "착공월의 공식 근거 없음(직접 입력값) — 건축HUB·세움터로 정하지 못해 직접 입력한 값"
     }
    ]
   },
@@ -862,7 +855,7 @@
     "done": "manual",
     "units": "manual",
     "area": "manual",
-    "start_detail": "직접 입력",
+    "start_detail": "건축HUB·세움터로 정하지 못해 직접 입력한 값",
     "other_fields": "manual"
    },
    "first_collected_at": null,
@@ -881,7 +874,7 @@
      "code": "S1_no_official_source",
      "level": "warn",
      "field": "start",
-     "msg": "착공월의 공식 근거 없음(직접 입력값)"
+     "msg": "착공월의 공식 근거 없음(직접 입력값) — 건축HUB·세움터로 정하지 못해 직접 입력한 값"
     }
    ]
   },

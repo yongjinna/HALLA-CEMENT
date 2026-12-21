@@ -259,8 +259,8 @@
    "SK에코플랜트"
   ],
   "construction_start_date": {
-   "text": "2025.08",
-   "ym": "2025-08",
+   "text": "2020.08",
+   "ym": "2020-08",
    "precision": "month"
   },
   "expected_completion_date": {
@@ -270,7 +270,7 @@
   },
   "project_scale": {
    "units": 830,
-   "area_m2": 104000
+   "area_m2": 106723
   },
   "project_status": "공사중"
  },
