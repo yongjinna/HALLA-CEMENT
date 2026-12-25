@@ -8,6 +8,7 @@ const NEWS_UPDATED = "2026-12-26";
 
 // 패널 1 — 전국 건설·부동산 뉴스
 const NEWS_CONSTRUCTION = [
+  { title:"한수원, 성주 소성리 주민태양광발전소 착공", source:"경북신문", date:"2026-12-26", url:"https://news.google.com/rss/articles/CBMiWEFVX3lxTE9vdWJ6cGZJWEhha1lET01BYm9lZG02dzMwZmc0WHJEWktMeTFoU20wZy1LV3JZSlB3ZzQyT3NqNkh5WHJjVHNRdWpXa3Y0SkR5LWRzRXNGbEM?oc=5" },
   { title:"서울시, 올해 재개발·재건축 3만 1,188호 착공… 주택공급 목표 104% 달성", source:"고령자주택신문", date:"2026-12-25", url:"https://news.google.com/rss/articles/CBMickFVX3lxTFBva1pvem9KOFpneG56ZXBWbzVxYmdJdHVyNVg0T19xblNuV0U0Z3ZlNG5BeDhkR1ZqV3B2N2cxZC1sNUNzNFpBa1NvM0g5TUw4Tnh0MUpfWUNUV2w3LV9IN3lsNEpyaklLeXhpM3kyelExQQ?oc=5" },
   { title:"조합도 없는데 해임 소송까지…속도 내던 서울 공공재개발에 무슨 일이 [부동산360]", source:"헤럴드경제", date:"2026-12-25", url:"https://news.google.com/rss/articles/CBMiVkFVX3lxTE0xZlhyZ3N6Z1ZKVnQ0OHpzelJxMEwzZk5ybGNOZUlfaEpSZjdDS2ZCUEszd19qT2w0X2JpQ1pXMnlIR2VGRHptNE5OMkdHZ2xDX3llb2lR?oc=5" },
   { title:"서울시 재개발·재건축 정책, 계획 중심에서 실행 중심으로… 공사비 갈등 중재와 사업성 개선 성과", source:"고령자주택신문", date:"2026-12-25", url:"https://news.google.com/rss/articles/CBMickFVX3lxTE5YV2FsV0pYZjhsUjZsM3BjWDBiT1Z3UXNTdTVBRVg4bzFmNVFaRTJfYjMyOFdUV1Y3eTlNMUxmRC1zcUpMWHhEaTgxRFF6SEo2alNmNUJqaVlPQ2ljSy1URG5uOUVWcmh2R2xTcFNRR0RaQQ?oc=5" },
@@ -27,7 +28,6 @@ const NEWS_CONSTRUCTION = [
   { title:"서해종합건설, ‘검단 서해그랑블 라비에’ 견본주택 문 열고 본격 분양 돌입", source:"일간스포츠", date:"2026-12-25", url:"https://news.google.com/rss/articles/CBMiW0FVX3lxTE1uNUcyRHlYdDRrdE9RMkd4OTdZelVKSEdFMTJLcThoYTlTaHJRUmE0QVM0bHM3cTNFcEdZOXl4QnFOV05EcFdKMFR0aWljaE94U2FkdEhEc0V3Xzg?oc=5" },
   { title:"[주간분양] 올해 마지막 청약 기회…전국 10곳서 3432가구 공급", source:"데일리안", date:"2026-12-25", url:"https://news.google.com/rss/articles/CBMilwJBVV95cUxPbWxLbllmb1FQTFlWd0FSd0NrSXd6dlFQSjZJakpTTDBPN3BVYmZtcDk3NXlXZWV3em1mT01ySXRvSzROTjlhUkRWVnBpLWR0OU1kWWp3bnlqbUZRTnoxTFNKejBRdko0X2hoX3VleVVHN1NFOVhNOTQ5ZTB5RjZydTVqQWFpMmZIS2N1TVBhY3pmVDNrOHpoTnlsVlUwSWFIUWZVeldDVFNuVEkzZHRYMHdKWkhiU0dBWndLa3NKYmNpQnN3bjR6dk9fOEtyWmQwM3B5bTNDVy1ZUzQ0YzhBaFpsSHh2dmRfZHp0TEZPOWR0MERzUGwzYlE2NlRFN1lDTTVGcy15YnBQOHpnNElfSmVqQWJ0OWc?oc=5" },
   { title:"1기 신도시 중 최다 물량 확보…고양시, 내년 일산신도시 재건축 속도 낸다", source:"아이뉴스24", date:"2026-12-25", url:"https://news.google.com/rss/articles/CBMiTEFVX3lxTE5tWWppckVjOVZSc05UUHdkbVQ4TVRTdVhNN0pIclh2ZkJuOWh0MFIwajBWRXNTLTF6T1lfVFdab0ZReFpuWlh0NkVxdTU?oc=5" },
-  { title:"세종 국가산단 시비 1006억 추산…도시교통공사채 2300억 발행", source:"대전인터넷신문", date:"2026-12-25", url:"https://news.google.com/rss/articles/CBMiTEFVX3lxTE9XbWtWLVRTaHljZUxCZzRJRmhXNWh5cVBlcXhwVVZySWJLTlpXNnM2cmZ2Zmhrd01jdXEtYUp6eS0xSjRJdVRNNDZUVEE?oc=5" },
 ];
 
 // 패널 2 — 레미콘·시멘트 업계 뉴스 (전국)
