@@ -8,6 +8,7 @@ const NEWS_UPDATED = "2026-12-26";
 
 // 패널 1 — 전국 건설·부동산 뉴스
 const NEWS_CONSTRUCTION = [
+  { title:"[분양캘린더] 올해 마지막주 인천 영종 등 전국 3천432가구 공급", source:"연합뉴스", date:"2026-12-26", url:"https://news.google.com/rss/articles/CBMiW0FVX3lxTE5XMzNwbVhkUERVU2pUb0V0R3FNay1fdGF3MzZtS3NOQ2JSWEZid0FRci03YTA4WGlFUzNIcVQtXzlWNHhjeFJCR3FDNGhBSFhlUjNFNGxVbFFXTG8?oc=5" },
   { title:"한수원, 성주 소성리 주민태양광발전소 착공", source:"경북신문", date:"2026-12-26", url:"https://news.google.com/rss/articles/CBMiWEFVX3lxTE9vdWJ6cGZJWEhha1lET01BYm9lZG02dzMwZmc0WHJEWktMeTFoU20wZy1LV3JZSlB3ZzQyT3NqNkh5WHJjVHNRdWpXa3Y0SkR5LWRzRXNGbEM?oc=5" },
   { title:"서울시, 올해 재개발·재건축 3만 1,188호 착공… 주택공급 목표 104% 달성", source:"고령자주택신문", date:"2026-12-25", url:"https://news.google.com/rss/articles/CBMickFVX3lxTFBva1pvem9KOFpneG56ZXBWbzVxYmdJdHVyNVg0T19xblNuV0U0Z3ZlNG5BeDhkR1ZqV3B2N2cxZC1sNUNzNFpBa1NvM0g5TUw4Tnh0MUpfWUNUV2w3LV9IN3lsNEpyaklLeXhpM3kyelExQQ?oc=5" },
   { title:"조합도 없는데 해임 소송까지…속도 내던 서울 공공재개발에 무슨 일이 [부동산360]", source:"헤럴드경제", date:"2026-12-25", url:"https://news.google.com/rss/articles/CBMiVkFVX3lxTE0xZlhyZ3N6Z1ZKVnQ0OHpzelJxMEwzZk5ybGNOZUlfaEpSZjdDS2ZCUEszd19qT2w0X2JpQ1pXMnlIR2VGRHptNE5OMkdHZ2xDX3llb2lR?oc=5" },
@@ -27,11 +28,11 @@ const NEWS_CONSTRUCTION = [
   { title:"[분양캘린더] 연말 분양시장 3432가구 출격···청주·진주에 쏠리는 눈", source:"스마트비즈", date:"2026-12-25", url:"https://news.google.com/rss/articles/CBMibEFVX3lxTE1lcmtQTUpta3B1REluWWVfZmZkWlpBeXNZVGRxbVVnbW1MenVIY2xLblhTUXlYSGJ6RXJPbFFkbkVHV1dvU19aQXFBblMtUnZTM0x6WElMYlB4aTZGdkNidDlVS0E1ZWxuUlE4cA?oc=5" },
   { title:"서해종합건설, ‘검단 서해그랑블 라비에’ 견본주택 문 열고 본격 분양 돌입", source:"일간스포츠", date:"2026-12-25", url:"https://news.google.com/rss/articles/CBMiW0FVX3lxTE1uNUcyRHlYdDRrdE9RMkd4OTdZelVKSEdFMTJLcThoYTlTaHJRUmE0QVM0bHM3cTNFcEdZOXl4QnFOV05EcFdKMFR0aWljaE94U2FkdEhEc0V3Xzg?oc=5" },
   { title:"[주간분양] 올해 마지막 청약 기회…전국 10곳서 3432가구 공급", source:"데일리안", date:"2026-12-25", url:"https://news.google.com/rss/articles/CBMilwJBVV95cUxPbWxLbllmb1FQTFlWd0FSd0NrSXd6dlFQSjZJakpTTDBPN3BVYmZtcDk3NXlXZWV3em1mT01ySXRvSzROTjlhUkRWVnBpLWR0OU1kWWp3bnlqbUZRTnoxTFNKejBRdko0X2hoX3VleVVHN1NFOVhNOTQ5ZTB5RjZydTVqQWFpMmZIS2N1TVBhY3pmVDNrOHpoTnlsVlUwSWFIUWZVeldDVFNuVEkzZHRYMHdKWkhiU0dBWndLa3NKYmNpQnN3bjR6dk9fOEtyWmQwM3B5bTNDVy1ZUzQ0YzhBaFpsSHh2dmRfZHp0TEZPOWR0MERzUGwzYlE2NlRFN1lDTTVGcy15YnBQOHpnNElfSmVqQWJ0OWc?oc=5" },
-  { title:"1기 신도시 중 최다 물량 확보…고양시, 내년 일산신도시 재건축 속도 낸다", source:"아이뉴스24", date:"2026-12-25", url:"https://news.google.com/rss/articles/CBMiTEFVX3lxTE5tWWppckVjOVZSc05UUHdkbVQ4TVRTdVhNN0pIclh2ZkJuOWh0MFIwajBWRXNTLTF6T1lfVFdab0ZReFpuWlh0NkVxdTU?oc=5" },
 ];
 
 // 패널 2 — 레미콘·시멘트 업계 뉴스 (전국)
 const NEWS_CEMENT = [
+  { title:"北, 은산시멘트공장 준공…\"관개물길·간석지 공사용 시멘트 보장\"", source:"SPN 서울평양뉴스", date:"2026-12-26", url:"https://news.google.com/rss/articles/CBMia0FVX3lxTE9kTF9EUlpmdWx3R2xHaHJhNVZOTkN2UTF4OTBsbmdSZW90cVBBUDkzN2hLdXJHVFV5OUpiMEtyQTY3MHhYTXp4eGpvcHdvSlpnQmt4YVlmSjM5NlFaV0dRUXhqQTRWZFVnb3pj?oc=5" },
   { title:"전남남부레미콘사업협동조합, 희망2027나눔캠페인 성금 500만원 기탁", source:"일간투데이", date:"2026-12-25", url:"https://news.google.com/rss/articles/CBMia0FVX3lxTFBjV3YzdzVfYVR2a0RQZTNFeHVIckRVdGJqVDNOeUVHTjdQaXhQZ1RKY0EzcEJ2TC10T0V2dVBvM3ZNSmFyb3N2ZUNRV0Z1TlotRmloSlpwa1U5bXUwYmwxVURfd3ZPTTA5VmZr?oc=5" },
   { title:"AI 데이터센터가 도로·시멘트 수요까지…건설자재주에 번지는 투자 기대", source:"핀포인트뉴스", date:"2026-12-24", url:"https://news.google.com/rss/articles/CBMic0FVX3lxTE5Wc0VNckpjc0RBQlN4WjQwN2NrWms1V3M1LXZkVGpjay04bk5hcFNNRURfOFpVcFdqNGxFbDVGZUhab1FCalFmYndYei1pVDhDQnl4ckUzal9HSGxHaDN4OFB2bE43S1NXX2EwNktiX0NjZFnSAXdBVV95cUxQZ21OSUUyZDdiMURVS0Fkc25aZ0I2THYtdFc4czFwNnlZRnRLZjZSbjRBYkNmSE05bVliTFJScFZWN1pKRHlzRHhpOEZKdFZEcWZoV0VUNHJaaDVMN3VEVXBrbXJVUmJBUWhxS1lJaGNnZmlxZkNIWQ?oc=5" },
   { title:"동양, 공공기관 부울경 이전 수혜 기대…레미콘 생산능력 43% 집중", source:"뉴시스", date:"2026-12-24", url:"https://news.google.com/rss/articles/CBMieEFVX3lxTE5DeG1FQ0tfaW5fRmtiZkdRQ3NMeU9VSmMwc3MwNTdVUGEzWVpmZllBQVFkcjcweXpjTXVHOE9IM1gzSEduS0pvcHZmVHA0ZkZZY3NqS2lkSmV3Ykl5QkJRNFhIVldaYUREWEVITjlad3B5WTlUeTlDNNIBeEFVX3lxTE5DeG1FQ0tfaW5fRmtiZkdRQ3NMeU9VSmMwc3MwNTdVUGEzWVpmZllBQVFkcjcweXpjTXVHOE9IM1gzSEduS0pvcHZmVHA0ZkZZY3NqS2lkSmV3Ykl5QkJRNFhIVldaYUREWEVITjlad3B5WTlUeTlDNA?oc=5" },
@@ -51,7 +52,6 @@ const NEWS_CEMENT = [
   { title:"[2027 경제정책] 철강·석화·정유·시멘트 탈탄소 속도…전기차 보조금 2.1조원으로 확대", source:"아시아경제", date:"2026-12-22", url:"https://news.google.com/rss/articles/CBMiYEFVX3lxTE5GU2VVa2E4R1ZjLUJpdTd2RklFT1MxRHVySWxiYm5TYnc3V2xIWHZ1Q191Z2xzSHk3T0JIdTFwMXZRVWdZVXlpMHVDZmpCUlJjRFpOUGstZ1pua3dIbTNMSw?oc=5" },
   { title:"[인터뷰] '시멘트·폐의류에서 탄소 확보' 김병철 트라이매스 대표", source:"프라임경제", date:"2026-12-21", url:"https://news.google.com/rss/articles/CBMibEFVX3lxTFBkUlZqVW5SNm55UXJHUmpwUS1HWDdjNDV4V01sbDBqdDNNZm9uMWx6UUZPOTMxWEh6NURUV3ZlYmNTa2x1YVRoYkt6eUpqVUY2SksxOHdHRGpiSDBNeWF2b3dlSmpkZDZQZ1cwXw?oc=5" },
   { title:"폐기물 시멘트 어디에 썼나…건설현장·건축물까지 공개 추진", source:":: 위즈경제 ::", date:"2026-12-21", url:"https://news.google.com/rss/articles/CBMiVEFVX3lxTE1HQy1BR28zc05Kc2kwTng1LVhuREZqUWN6TEJ3cEExTUVyVno5MEd0N2RfMnVOV202ME1YOHNWdW9CMEZnbV9ubzVYa3BiaXpjRVNqVA?oc=5" },
-  { title:"예상 환율 낮추고 유연탄값 높여 잡고…시멘트업계, 내년 경영 셈법 복잡", source:"이투데이", date:"2026-12-21", url:"https://news.google.com/rss/articles/CBMiVEFVX3lxTE9CSVhFQ2l2X01XR2I0MXpFNTN2NmZ3U2NiR2tUcWpWRVNPc3F6SkNqRnhKTGI3QVBoWGprdGZGSVF6QVpqS1l5QWhtZFRHck1KaHZJSA?oc=5" },
 ];
 
 // 패널 3 — 그 외 지역 건설·부동산 뉴스
