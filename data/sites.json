@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31 11:53",
+ "generated": "2027-01-01 11:53",
  "sites": [
   {
    "project_id": "HALLAHUB-APT-0001",
@@ -595,7 +595,7 @@
     "other_fields": "manual"
    },
    "first_collected_at": null,
-   "last_collected_at": "2026-12-21",
+   "last_collected_at": "2027-01-01",
    "last_changed_at": "2026-12-21",
    "verified_at": null,
    "verification_status": "검증 완료",
