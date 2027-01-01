@@ -1,7 +1,7 @@
 // 영업소 권역 날씨 — .github/scripts/update_weather.py가 자동 갱신 (DSSP-IF-00183)
 const WEATHER = {
- "updated": "2027-01-01 16:07",
- "base": "01/01 16:07",
+ "updated": "2027-01-01 17:28",
+ "base": "01/01 17:28",
  "source": "행정안전부 날씨정보(DSSP-IF-00183)",
  "regions": [
   {
